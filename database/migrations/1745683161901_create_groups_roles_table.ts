@@ -5,7 +5,6 @@ export default class extends BaseSchema {
 
   async up() {
     this.schema.createTable(this.tableName, (table) => {
-      table.increments('id').notNullable()
       table.primary(['group_id', 'role_id'])
       table.integer('group_id').unsigned().references('id').inTable('groups').onDelete('CASCADE').onUpdate('CASCADE')
       table.integer('role_id').unsigned().references('id').inTable('roles').onDelete('CASCADE').onUpdate('CASCADE')

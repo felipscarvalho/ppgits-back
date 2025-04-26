@@ -5,8 +5,9 @@ export default class extends BaseSchema {
 
   async up() {
     this.schema.createTable(this.tableName, (table) => {
-      table.increments('id')
-
+      table.increments('id').notNullable()
+      table.integer('module_id').unsigned().references('id').inTable('modules').onDelete('CASCADE').onUpdate('CASCADE')
+      table.string('name')
       table.timestamp('created_at')
       table.timestamp('updated_at')
     })

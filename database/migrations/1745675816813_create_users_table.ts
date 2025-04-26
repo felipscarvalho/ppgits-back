@@ -12,7 +12,7 @@ export default class extends BaseSchema {
       table.string('phone', 13).notNullable().unique()
       table.string('registration', 254).notNullable().unique() // numero de matricula
       table.boolean('status').notNullable()
-      table.integer('adress_id').notNullable().unique().references('id').inTable('adress').onDelete('CASCADE') //lembrar de referenciar a endereço
+      table.integer('adress_id').notNullable().unique().references('id').inTable('adresses').onDelete('CASCADE') //lembrar de referenciar a endereço
       table.integer('module_id').notNullable() //lembrar de referenciar a modulos
 
       table.timestamp('created_at').notNullable()

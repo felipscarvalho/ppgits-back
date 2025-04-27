@@ -8,6 +8,8 @@ import Adress from './adress.js'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import Module from './module.js'
 
+import UsersRole from './users_role.js'
+
 const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
   uids: ['email'],
   passwordColumnName: 'password',
@@ -45,7 +47,12 @@ export default class User extends compose(BaseModel, AuthFinder) {
   declare adress: BelongsTo<typeof Adress>
 
   @belongsTo(()=> Module)
-  declare module: BelongsTo<typeof Module>
+  declare module: BelongsTo<typeof Module>  
+
+  @belongsTo(() => UsersRole, {
+    foreignKey: 'id'
+  })  
+  declare users_roles: BelongsTo<typeof UsersRole>
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

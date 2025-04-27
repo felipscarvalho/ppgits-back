@@ -4,6 +4,7 @@ import type { HasMany } from '@adonisjs/lucid/types/relations'
 
 import Menu from '#models/menu'
 import User from '#models/user'
+import Group from './group.js'
 
 export default class Module extends BaseModel {
   @column({ isPrimary: true })
@@ -24,6 +25,11 @@ export default class Module extends BaseModel {
     foreignKey: 'module_id', // Relacionamento de Module para User (provavelmente é module_id no user)
   })
   declare users: HasMany<typeof User>
+
+  @hasMany(() => Group, {
+    foreignKey: 'module_id', // Relacionamento de Module para Group (provavelmente é module_id no user)
+  })
+  declare group: HasMany<typeof Group>
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

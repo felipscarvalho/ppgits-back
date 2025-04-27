@@ -5,7 +5,7 @@ export default class extends BaseSchema {
 
   async up() {
     this.schema.createTable(this.tableName, (table) => {
-      table.increments('id')
+      table.increments('id').notNullable()
       table.integer('adress_id').references('id').inTable('adresses').onDelete('CASCADE') 
       table.string('company_name').notNullable()
       table.string('cnpj').notNullable().unique()

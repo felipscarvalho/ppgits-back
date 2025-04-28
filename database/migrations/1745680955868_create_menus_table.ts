@@ -8,8 +8,9 @@ export default class extends BaseSchema {
       table.increments('id').notNullable()
 
       table.integer('system_id').unsigned().references('id').inTable('modules').onDelete('CASCADE').onUpdate('CASCADE')
+      table.integer('parent_menu_id')
       table.string('path')
-      table.string('nome')
+      table.string('name')
       table.string('alias')
       table.string('icon')
       table.boolean('is_active')

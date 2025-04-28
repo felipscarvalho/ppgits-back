@@ -13,10 +13,13 @@ export default class Menu extends BaseModel {
   declare system_id: number
 
   @column()
+  declare parent_menu_id: number
+
+  @column()
   declare path: string
 
   @column()
-  declare nome: string
+  declare name: string
 
   @column()
   declare alias: string

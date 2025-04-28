@@ -14,6 +14,9 @@ export default class Adress extends BaseModel {
 
   @column()
   declare state: string
+
+  @column()
+  declare street: string
   
   @column()
   declare neighborhood: string

@@ -7,6 +7,7 @@ export default class extends BaseSchema {
     this.schema.createTable(this.tableName, (table) => {
       table.increments('id')
       table.string('city').notNullable()
+      table.string('street').notNullable()
       table.string('state').notNullable()
       table.string('neighborhood').notNullable()
       table.string('complement').notNullable()

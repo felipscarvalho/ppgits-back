@@ -1,10 +1,13 @@
+
 import { BaseSchema } from '@adonisjs/lucid/schema'
 
 export default class extends BaseSchema {
   protected tableName = 'users'
+  protected schemaName = 'base'
 
   async up() {
-    this.schema.createTable(this.tableName, (table) => {
+    this.schema.withSchema(this.schemaName).createTable(this.tableName, (table) => {
+
       table.increments('id').notNullable()
       table.string('full_name').nullable()
       table.string('email', 254).notNullable().unique()
@@ -12,8 +15,7 @@ export default class extends BaseSchema {
       table.string('phone', 13).notNullable().unique()
       table.string('registration', 254).notNullable().unique() // numero de matricula
       table.boolean('status').notNullable()
-      table.integer('adress_id').notNullable().unique().references('id').inTable('adresses').onDelete('CASCADE') //lembrar de referenciar a endereço
-      table.integer('module_id').notNullable().references('id').inTable('modules') //lembrar de referenciar a modulos
+
 
       table.timestamp('created_at').notNullable()
       table.timestamp('updated_at').nullable()
@@ -21,6 +23,8 @@ export default class extends BaseSchema {
   }
 
   async down() {
-    this.schema.dropTable(this.tableName)
+    this.schema.withSchema(this.schemaName).dropTable(this.tableName)
   }
 }
+
+

@@ -1,9 +1,14 @@
 import { DateTime } from 'luxon'
 import hash from '@adonisjs/core/services/hash'
 import { compose } from '@adonisjs/core/helpers'
-import { BaseModel, column } from '@adonisjs/lucid/orm'
+import { BaseModel, belongsTo, column } from '@adonisjs/lucid/orm'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 import { DbAccessTokensProvider } from '@adonisjs/auth/access_tokens'
+import Adress from './adress.js'
+import type { BelongsTo } from '@adonisjs/lucid/types/relations'
+import Module from './module.js'
+
+import UsersRole from './users_role.js'
 
 const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
   uids: ['email'],
@@ -22,6 +27,32 @@ export default class User extends compose(BaseModel, AuthFinder) {
 
   @column({ serializeAs: null })
   declare password: string
+
+  @column()
+  declare phone: string
+
+  @column()
+  declare registration: string
+
+  @column()
+  declare status: boolean
+
+  @column()
+  declare adress_id: number
+
+  @column()
+  declare modulo_id: number
+
+  @belongsTo(()=> Adress)
+  declare adress: BelongsTo<typeof Adress>
+
+  @belongsTo(()=> Module)
+  declare module: BelongsTo<typeof Module>  
+
+  @belongsTo(() => UsersRole, {
+    foreignKey: 'id'
+  })  
+  declare users_roles: BelongsTo<typeof UsersRole>
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

@@ -16,6 +16,7 @@ const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
 })
 
 export default class User extends compose(BaseModel, AuthFinder) {
+  static table = 'base.users'
   @column({ isPrimary: true })
   declare id: number
 
@@ -38,20 +39,20 @@ export default class User extends compose(BaseModel, AuthFinder) {
   declare status: boolean
 
   @column()
-  declare adress_id: number
+  declare address_id: number
 
   @column()
-  declare modulo_id: number
+  declare module_id: number
 
   @belongsTo(()=> Adress)
   declare adress: BelongsTo<typeof Adress>
 
   @belongsTo(()=> Module)
-  declare module: BelongsTo<typeof Module>  
+  declare module: BelongsTo<typeof Module>
 
   @belongsTo(() => UsersRole, {
     foreignKey: 'id'
-  })  
+  })
   declare users_roles: BelongsTo<typeof UsersRole>
 
   @column.dateTime({ autoCreate: true })

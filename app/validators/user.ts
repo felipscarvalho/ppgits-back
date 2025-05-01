@@ -14,6 +14,7 @@ export const UserValidator = vine.compile(
     }),
     password: vine.string().trim(),
     phone: vine.string(),
+    dob: vine.date(),
     registration: vine.string(),
     status: vine.boolean(),
     address_id: vine.number(),

@@ -1,0 +1,25 @@
+meta {
+  name: register
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://localhost:3333/register
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+      "fullName": "Maria Souza",
+      "email": "maria.souza@example.com",
+      "password": "SenhaForte@123",
+      "phone": "279888877",
+      "dob": "2003-07-14",
+      "registration": "2025007",
+      "status": true,
+      "address_id": 1,
+      "module_id": 1
+    }
+}

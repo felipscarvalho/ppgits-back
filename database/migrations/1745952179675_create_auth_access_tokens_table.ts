@@ -3,10 +3,9 @@ import { BaseSchema } from '@adonisjs/lucid/schema'
 
 export default class extends BaseSchema {
   protected tableName = 'auth_access_tokens'
-  protected schemaName = 'base'
 
   async up() {
-    this.schema.withSchema(this.schemaName).createTable(this.tableName, (table) => {
+    this.schema.createTable(this.tableName, (table) => {
       table.increments('id')
       table
         .integer('tokenable_id')
@@ -29,7 +28,7 @@ export default class extends BaseSchema {
   }
 
   async down() {
-    this.schema.withSchema(this.schemaName).dropTable(this.tableName)
+    this.schema.dropTable(this.tableName)
   }
 }
 

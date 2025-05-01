@@ -1,0 +1,29 @@
+meta {
+  name: logoutAuthTeste
+  type: http
+  seq: 7
+}
+
+delete {
+  url: http://localhost:3334/logout
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: oat_Mw.QUlsM3VKazBqdmUzR3R4cnp3UzlDUUNWOG9hT2NlNC05ck1ESnBHMzI2MTI3ODA1NDQ
+}
+
+body:json {
+  {
+      "fullName": "Maria Souza",
+      "email": "maria.souza@example.com",
+      "password": "SenhaForte@123",
+      "phone": "279888877",
+      "dob": "2003-07-14",
+      "registration": "2025007",
+      "status": true,
+      "address_id": 1,
+      "module_id": 1
+    }
+}

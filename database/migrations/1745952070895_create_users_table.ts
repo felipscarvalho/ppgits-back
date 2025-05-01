@@ -14,9 +14,9 @@ export default class extends BaseSchema {
       table.string('password').notNullable()
       table.string('phone', 13).notNullable().unique()
       table.string('registration', 254).notNullable().unique() // numero de matricula
-      table.string('dob', 10).notNullable()
+      table.timestamp('dob').notNullable()
       table.boolean('status').notNullable()
-      
+
 
 
       table.timestamp('created_at').notNullable()

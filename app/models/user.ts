@@ -33,6 +33,9 @@ export default class User extends compose(BaseModel, AuthFinder) {
   declare phone: string
 
   @column()
+  declare dob: DateTime
+
+  @column()
   declare registration: string
 
   @column()

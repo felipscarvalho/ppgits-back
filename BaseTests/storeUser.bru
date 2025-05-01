@@ -1,0 +1,24 @@
+meta {
+  name: storeUser
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:3333
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+      "fullName": "João Silva",
+      "email": "blablabla@example.com",
+      "password": "SenhaForte123!",
+      "phone": "27999998888",
+      "registration": "2025005",
+      "status": true,
+      "address_id": 1,
+      "module_id": 1
+    }
+}

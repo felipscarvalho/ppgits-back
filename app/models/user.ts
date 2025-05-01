@@ -39,10 +39,10 @@ export default class User extends compose(BaseModel, AuthFinder) {
   declare status: boolean
 
   @column()
-  declare adress_id: number
+  declare address_id: number
 
   @column()
-  declare modulo_id: number
+  declare module_id: number
 
   @belongsTo(()=> Adress)
   declare adress: BelongsTo<typeof Adress>

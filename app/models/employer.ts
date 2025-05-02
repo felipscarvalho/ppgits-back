@@ -5,6 +5,7 @@ import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import { belongsTo } from '@adonisjs/lucid/orm'
 
 export default class Employer extends BaseModel {
+  static table = 'base.employers'
   @column({ isPrimary: true })
   declare id: number
   

@@ -7,6 +7,7 @@ import User from '#models/user'
 import Group from './group.js'
 
 export default class Module extends BaseModel {
+  static table = 'base.modules'
   @column({ isPrimary: true })
   declare id: number
 

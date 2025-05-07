@@ -7,6 +7,7 @@ import Module from './module.js'
 import GroupsMenu from './groups_menu.js'
 
 export default class Group extends BaseModel {
+  static table = 'base.groups'
   @column({ isPrimary: true })
   declare id: number
 

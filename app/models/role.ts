@@ -6,6 +6,7 @@ import UsersRole from './users_role.js'
 import GroupsRole from './groups_role.js'
 
 export default class Role extends BaseModel {
+  static table = 'base.roles'
   @column({ isPrimary: true })
   declare id: number
 

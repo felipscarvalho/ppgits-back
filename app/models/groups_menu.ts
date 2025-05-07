@@ -6,6 +6,7 @@ import Group from './group.js'
 import Menu from './menu.js'
 
 export default class GroupsMenu extends BaseModel {
+  static table = 'base.groups_menus'
   @column({ isPrimary: true })
   declare group_id: number
 

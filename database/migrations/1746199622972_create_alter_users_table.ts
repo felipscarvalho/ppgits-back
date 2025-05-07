@@ -13,6 +13,8 @@ export default class extends BaseSchema {
         .inTable('base.addresses')
         .onDelete('CASCADE') //lembrar de referenciar a endereço
       table.integer('module_id').notNullable().references('id').inTable('base.modules') //lembrar de referenciar a modulos
+
+      table.integer('employer_id').notNullable().references('id').inTable('base.employers')
     })
   }
 
@@ -20,6 +22,7 @@ export default class extends BaseSchema {
     this.schema.withSchema(this.schemaName).alterTable(this.tableName,(table)=>{
       table.dropColumn('address_id')
       table.dropColumn('module_id')
+      table.dropColumn('employer_id')
     })
   }
 }

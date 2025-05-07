@@ -7,6 +7,7 @@ import Group from './group.js'
 
 
 export default class GroupsRole extends BaseModel {
+  static table = 'base.groups_roles'
   @column({ isPrimary: true })
   declare group_id: number
 

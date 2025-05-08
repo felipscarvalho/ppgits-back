@@ -3,7 +3,7 @@ import { BaseModel, belongsTo, column } from '@adonisjs/lucid/orm'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 
 import Job from './job.js'
-import User from './user.js'
+import User from './User.js'
 
 export default class UsersJob extends BaseModel {
   static table = 'base.users_jobs'

@@ -3,7 +3,7 @@ import { BaseModel, column, hasMany } from '@adonisjs/lucid/orm'
 import type { HasMany } from '@adonisjs/lucid/types/relations'
 
 import Menu from '#models/menu'
-import User from '#models/user'
+import User from './User.js'
 import Group from './group.js'
 
 export default class Module extends BaseModel {

@@ -1,4 +1,4 @@
-import User from '#models/User'
+import User from '#models/user'
 import { loginValidator } from '#validators/auth'
 import { UserValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'

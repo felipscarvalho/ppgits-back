@@ -35,16 +35,37 @@ export default class User extends compose(BaseModel, AuthFinder) {
   declare phone: string
 
   @column()
-  declare dob: DateTime
+  declare registration: string
 
   @column()
-  declare registration: string
+  declare gender: string
+
+  @column()
+  declare dob: DateTime
 
   @column()
   declare status: boolean
 
   @column()
+  declare cpf: string
+
+  @column()
+  declare rg: string
+
+  @column()
+  declare pis_pasep: string
+
+  @column()
   declare address_id: number
+
+  @column()
+  declare salary: string
+
+  @column()
+  declare ctps: string
+
+  @column()
+  declare marital_status: string
 
   @column()
   declare module_id: number

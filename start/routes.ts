@@ -8,7 +8,7 @@
 */
 
 import AuthController from '#controllers/auth_controller'
-import UsersController from '#controllers/users_controller'
+// import UsersController from '#controllers/users_controller'
 import router from '@adonisjs/core/services/router'
 import { middleware } from './kernel.js'
 
@@ -26,5 +26,5 @@ router.delete('/logout',[AuthController,'logout']).as('auth.logout').use([
   ])
 router.get('/me',[AuthController,'me']).as('auth.me').use([
   middleware.auth(),
-  middleware.permissionGroup()
+  middleware.permissionGroup(new Set([1]))
 ])

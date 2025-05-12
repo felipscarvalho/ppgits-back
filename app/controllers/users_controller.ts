@@ -15,4 +15,6 @@ export default class UsersController {
     await user.save()
     return response.json(user)
   }
+
+
 }

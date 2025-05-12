@@ -20,7 +20,7 @@ export default class extends BaseSchema {
       table.string('cpf', 100).notNullable()
       table.string('rg', 100).notNullable()
       table.string('pis_pasep', 100).notNullable()
-      table.string('salary', 100).notNullable()
+      table.double('salary').notNullable()
       table.string('ctps', 100).notNullable()
       table.string('marital_status', 100).notNullable()
 

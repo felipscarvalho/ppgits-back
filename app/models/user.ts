@@ -11,6 +11,7 @@ import Module from './module.js'
 
 import UsersRole from './users_role.js'
 import UsersJob from './users_job.js'
+import Employer from './employer.js'
 
 const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
   uids: ['email'],
@@ -59,7 +60,7 @@ export default class User extends compose(BaseModel, AuthFinder) {
   declare address_id: number
 
   @column()
-  declare salary: string
+  declare salary: number
 
   @column()
   declare ctps: string
@@ -70,11 +71,19 @@ export default class User extends compose(BaseModel, AuthFinder) {
   @column()
   declare module_id: number
 
+  @column()
+  declare employer_id: number
+
   @belongsTo(()=> Adress)
   declare adress: BelongsTo<typeof Adress>
 
-  @belongsTo(()=> Module)
+  @belongsTo(()=> Module,{
+    foreignKey: 'module_id'
+  })
   declare module: BelongsTo<typeof Module>
+
+  @belongsTo(()=> Employer)
+  declare employer: BelongsTo<typeof Employer>
 
   @belongsTo(() => UsersRole, {
     foreignKey: 'id'

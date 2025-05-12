@@ -19,6 +19,13 @@ export const UserValidator = vine.compile(
     status: vine.boolean(),
     address_id: vine.number(),
     module_id: vine.number(),
-
+    gender: vine.string().trim(),
+    cpf: vine.string().trim(),
+    rg: vine.string().trim(),
+    pis_pasep: vine.string().trim(),
+    salary: vine.number(),
+    ctps: vine.string().trim(),
+    marital_status: vine.string().trim(),
+    employer_id: vine.number(),
   })
 )

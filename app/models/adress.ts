@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon'
 import { BaseModel, column } from '@adonisjs/lucid/orm'
-import User from './User.js'
+import User from './user.js'
 import { hasOne } from '@adonisjs/lucid/orm'
 import type { HasOne } from '@adonisjs/lucid/types/relations'
 import Employer from './employer.js'
@@ -18,7 +18,7 @@ export default class Adress extends BaseModel {
 
   @column()
   declare street: string
-  
+
   @column()
   declare neighborhood: string
 

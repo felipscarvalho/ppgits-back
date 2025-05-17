@@ -85,10 +85,10 @@ export default class User extends compose(BaseModel, AuthFinder) {
   @belongsTo(()=> Employer)
   declare employer: BelongsTo<typeof Employer>
 
-  @belongsTo(() => UsersRole, {
-    foreignKey: 'id'
+  @hasMany(() => UsersRole, {
+    foreignKey: 'user_id'
   })
-  declare users_roles: BelongsTo<typeof UsersRole>
+  declare users_roles: HasMany<typeof UsersRole>
 
   @hasMany(() =>UsersJob, {
     foreignKey: 'user_id'

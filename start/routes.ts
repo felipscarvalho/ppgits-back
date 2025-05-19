@@ -26,5 +26,5 @@ router.delete('/logout',[AuthController,'logout']).as('auth.logout').use([
   ])
 router.get('/me',[AuthController,'me']).as('auth.me').use([
   middleware.auth(),
-  middleware.permissionGroup(['seila'])
+  middleware.permissionGroup(['hr-department'])
 ])

@@ -26,8 +26,30 @@
 
 -- insert into roles (module_id, name, cbo) values (1,'contratador','12656');
 
--- insert into users_roles (user_id, role_id) values (1,1);
+-- insert into users_roles (user_id, role_id) values (2,1);
 
 -- insert into groups (module_id, name) values (1,'hr-department');
 
 -- insert into groups_roles (group_id,role_id) values (1,1);
+
+-- insert into menus (system_id, parent_menu_id, path, name, alias, icon, is_active, "order", is_hidden) values (1, 1, 'xxx', 'teste1', 'ggg', 'fff', true, 1, true);
+
+-- insert into groups_menus (group_id, menu_id) values (1,1);
+
+-- Testes de menus para um usuario -> Tem 4 tipos de menus (teste1, teste2, teste3, teste4) e o usuario no sistema tem acesso a teste2 e teste3
+
+-- insert into modules (id, name, alias, created_at, updated_at) values (2, 'PCMSO', 'PCMSO', NOW(), NOW());
+-- insert into modules (id, name, alias, created_at, updated_at) values (3, 'CAT', 'CAT', NOW(), NOW());
+-- insert into modules (id, name, alias, created_at, updated_at) values (4, 'MANUTENCAO', 'MANUTENCAO', NOW(), NOW());
+-- insert into modules (id, name, alias, created_at, updated_at) values (5, 'ESPORTES', 'ESPORTES', NOW(), NOW());
+
+-- insert into modules (name, alias, created_at, updated_at) values ('PCMSO', 'PCMSO', NOW(), NOW())
+
+-- insert into groups (module_id, name) values (1,'hr-department');
+
+-- insert into menus (system_id, parent_menu_id, path, name, alias, icon, is_active, "order", is_hidden) values (1, 1, 'xxx', 'teste2', 'ggg', 'fff', true, 1, true);
+
+-- insert into menus (system_id, parent_menu_id, path, name, alias, icon, is_active, "order", is_hidden) values (1, 1, 'xxx', 'teste3', 'ggg', 'fff', true, 1, true);
+
+-- insert into menus (system_id, parent_menu_id, path, name, alias, icon, is_active, "order", is_hidden) values (1, 1, 'xxx', 'teste4', 'ggg', 'fff', true, 1, true);
+

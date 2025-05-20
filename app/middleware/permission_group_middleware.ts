@@ -37,7 +37,9 @@ export default class PermissionGroupMiddleware {
       const output = await next()
       return output
     }else{
-      throw new Exception('User is not in the group that can access it')
+      throw new Exception('User is not in the group that can access it',
+        {code: 'Unauthorized',
+        status: 401})
     }
 
   }

@@ -2,6 +2,7 @@ import User from '#models/user'
 import { loginValidator } from '#validators/auth'
 import { UserValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
+import { request } from 'http'
 
 export default class AuthController {
   async resister({request}:HttpContext){
@@ -26,11 +27,9 @@ export default class AuthController {
     return { message: 'success'}
   }
 
-  async me({auth}:HttpContext){
+  async me({auth , response, request}:HttpContext){
     await auth.check()
-    return {
-      user: auth.user,
+    response.sendSuccess(auth.user,request?.id())
 
-    }
   }
 }

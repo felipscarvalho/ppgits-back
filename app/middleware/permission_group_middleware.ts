@@ -1,5 +1,4 @@
 import GroupsRole from '#models/groups_role'
-import Role from '#models/role'
 import { Exception } from '@adonisjs/core/exceptions'
 import type { HttpContext } from '@adonisjs/core/http'
 import type { NextFn } from '@adonisjs/core/types/http'
@@ -22,10 +21,10 @@ export default class PermissionGroupMiddleware {
     }
 
     for (const group_role of groupsRoles){
-      for(const groups of group_role){
-        await groups.load('group')
-        if(!userGorupsName.includes(groups.group.name)){
-          userGorupsName.push(groups.group.name)
+      for(const groupRoleItem of group_role){
+        await groupRoleItem.load('group')
+        if(!userGorupsName.includes(groupRoleItem.group.name)){
+          userGorupsName.push(groupRoleItem.group.name)
         }
       }
     }
@@ -38,7 +37,9 @@ export default class PermissionGroupMiddleware {
       const output = await next()
       return output
     }else{
-      throw new Exception('User is not in the group that can access it')
+      throw new Exception('User is not in the group that can access it',
+        {code: 'Unauthorized',
+        status: 401})
     }
 
   }

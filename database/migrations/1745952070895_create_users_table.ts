@@ -1,4 +1,3 @@
-
 import { BaseSchema } from '@adonisjs/lucid/schema'
 
 export default class extends BaseSchema {
@@ -7,7 +6,6 @@ export default class extends BaseSchema {
 
   async up() {
     this.schema.withSchema(this.schemaName).createTable(this.tableName, (table) => {
-
       table.increments('id').notNullable()
       table.string('full_name').nullable()
       table.string('email', 254).notNullable().unique()
@@ -24,8 +22,6 @@ export default class extends BaseSchema {
       table.string('ctps', 100).notNullable()
       table.string('marital_status', 100).notNullable()
 
-
-
       table.timestamp('created_at').notNullable()
       table.timestamp('updated_at').nullable()
     })
@@ -35,5 +31,3 @@ export default class extends BaseSchema {
     this.schema.withSchema(this.schemaName).dropTable(this.tableName)
   }
 }
-
-

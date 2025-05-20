@@ -38,12 +38,12 @@ export default class Menu extends BaseModel {
   declare is_hidden: boolean
 
   @belongsTo(() => Module, {
-      foreignKey: 'system_id'
+    foreignKey: 'system_id',
   })
   declare module: BelongsTo<typeof Module>
 
   @hasMany(() => GroupsMenu, {
-    foreignKey: 'menu_id'
+    foreignKey: 'menu_id',
   })
   declare menu: HasMany<typeof GroupsMenu>
 
@@ -52,6 +52,4 @@ export default class Menu extends BaseModel {
 
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
-
-  
 }

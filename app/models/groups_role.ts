@@ -5,7 +5,6 @@ import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import Role from './role.js'
 import Group from './group.js'
 
-
 export default class GroupsRole extends BaseModel {
   static table = 'base.groups_roles'
   @column({ isPrimary: true })
@@ -15,12 +14,12 @@ export default class GroupsRole extends BaseModel {
   declare role_id: number
 
   @belongsTo(() => Role, {
-    foreignKey: 'role_id'
+    foreignKey: 'role_id',
   })
   declare role: BelongsTo<typeof Role>
 
   @belongsTo(() => Group, {
-    foreignKey: 'group_id'
+    foreignKey: 'group_id',
   })
   declare group: BelongsTo<typeof Group>
 

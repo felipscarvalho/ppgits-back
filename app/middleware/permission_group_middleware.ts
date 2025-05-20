@@ -14,25 +14,17 @@ export default class PermissionGroupMiddleware {
     const userGorupsName: String[] = []
     const groupsRoles: Array<GroupsRole>[] = []
 
-    for (const user_roles of user.users_roles) {
-      await user_roles.load('role')
-      await user_roles.role.load('group_roles')
-      groupsRoles.push(user_roles.role.group_roles)
+    for (const userRoles of user.users_roles) {
+      await userRoles.load('role')
+      await userRoles.role.load('group_roles')
+      groupsRoles.push(userRoles.role.group_roles)
     }
 
-<<<<<<< Updated upstream
-    for (const group_role of groupsRoles){
-      for(const groupRoleItem of group_role){
-        await groupRoleItem.load('group')
-        if(!userGorupsName.includes(groupRoleItem.group.name)){
-          userGorupsName.push(groupRoleItem.group.name)
-=======
-    for (const group_role of groupsRoles) {
-      for (const groups of group_role) {
+    for (const groupRole of groupsRoles) {
+      for (const groups of groupRole) {
         await groups.load('group')
         if (!userGorupsName.includes(groups.group.name)) {
           userGorupsName.push(groups.group.name)
->>>>>>> Stashed changes
         }
       }
     }
@@ -40,15 +32,8 @@ export default class PermissionGroupMiddleware {
     if (groupList.some((element) => userGorupsName.includes(element))) {
       const output = await next()
       return output
-<<<<<<< Updated upstream
-    }else{
-      throw new Exception('User is not in the group that can access it',
-        {code: 'Unauthorized',
-        status: 401})
-=======
     } else {
       throw new Exception('User is not in the group that can access it')
->>>>>>> Stashed changes
     }
   }
 }

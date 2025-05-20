@@ -14,14 +14,14 @@ export default class GroupsMenu extends BaseModel {
   declare menu_id: number
 
   @belongsTo(() => Group, {
-      foreignKey: 'group_id'
+    foreignKey: 'group_id',
   })
   declare groups_menus: BelongsTo<typeof Group>
 
   @belongsTo(() => Menu, {
-    foreignKey: 'menu_id'
+    foreignKey: 'menu_id',
   })
-  declare menus: BelongsTo<typeof Menu>
+  declare menu: BelongsTo<typeof Menu>
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

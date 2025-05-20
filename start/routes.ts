@@ -13,14 +13,10 @@ import router from '@adonisjs/core/services/router'
 import { middleware } from './kernel.js'
 import MenusController from '#controllers/menus_controller'
 
-
-<<<<<<< Updated upstream
-=======
 // router.get('/', (ctx) => {
 //   console.log(ctx.inspect())
 //   return ctx
 // })
->>>>>>> Stashed changes
 
 router.post('/register', [AuthController, 'resister']).as('auth.register')
 router.post('/login', [AuthController, 'login']).as('auth.login')

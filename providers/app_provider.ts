@@ -12,6 +12,7 @@ export default class AppProvider {
    * The container bindings have booted
    */
   async boot() {
+    //importing the macro to the program
     await import ('../src/extensions.js')
   }
 

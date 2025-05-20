@@ -19,14 +19,14 @@ export default class HttpExceptionHandler extends ExceptionHandler {
 
     // Helper to create the error response body
     const createErrorResponse = (
-      status: number,
-      type: string,
+      status: number, //status http
+      type: string, //
       message: string,
       validationErrors: any[] = []
     ) => {
       return {
         status,
-        timestampz: timestamp,
+        timestamp: timestamp,
         success: false,
         request_id: requestId,
         error: {

@@ -23,13 +23,14 @@ export default class AuthController {
 
   async logout({auth}:HttpContext){
     const user = auth.user!
+    //testar invalidate
     await User.accessTokens.delete(user, user.currentAccessToken.identifier)
     return { message: 'success'}
   }
 
   async me({auth , response, request}:HttpContext){
     await auth.check()
-    response.sendSuccess(auth.user,request?.id())
+    response.sendSuccess(auth.user,request,201)
 
   }
 }

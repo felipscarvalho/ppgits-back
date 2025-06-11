@@ -5,13 +5,14 @@ import type { HttpContext } from '@adonisjs/core/http'
 import { request } from 'http'
 
 export default class AuthController {
-  async resister({request}:HttpContext){
+  async resister({request, response}:HttpContext){
     const data = await request.validateUsing(UserValidator)
     const user = await User.create(data)
     const accessToken = User.accessTokens.create(user)
     console.log(accessToken) //Apenas para ver o que é isso
     return accessToken;
   }
+
   async login({request}:HttpContext){
     const {email,password} = await request.validateUsing(loginValidator)
     const user = await User.verifyCredentials(email,password)

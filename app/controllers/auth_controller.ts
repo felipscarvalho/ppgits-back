@@ -1,31 +1,51 @@
 import User from '#models/user'
 import { loginValidator } from '#validators/auth'
 import { UserValidator } from '#validators/user'
+import { AccessTokensGuard } from '@adonisjs/auth/access_tokens'
 import type { HttpContext } from '@adonisjs/core/http'
-import { request } from 'http'
 
 export default class AuthController {
-  async resister({request}:HttpContext){
-    const data = await request.validateUsing(UserValidator)
+  async resister({request, response}:HttpContext){
+    try{
+
+    const data = await request.
+        validateUsing(UserValidator)
     const user = await User.create(data)
-    const accessToken = User.accessTokens.create(user)
-    console.log(accessToken) //Apenas para ver o que é isso
-    return accessToken;
-  }
-  async login({request}:HttpContext){
-    const {email,password} = await request.validateUsing(loginValidator)
-    const user = await User.verifyCredentials(email,password)
-
-    const accessToken = User.accessTokens.create(user)
-    console.log(accessToken) //Apenas para ver o que é isso
-    return accessToken;
+    if (user){
+      const accessToken = await User.accessTokens.create(user)
+      response.sendSuccess({accessToken,user},request)
+      }else{
+        response.sendFail({message:'not able to create this user',},request);
+      }
+    }catch(error){
+      throw error
+    }
   }
 
-  async logout({auth}:HttpContext){
-    const user = auth.user!
-    //testar invalidate
-    await User.accessTokens.delete(user, user.currentAccessToken.identifier)
-    return { message: 'success'}
+  async login({request,response}:HttpContext){
+    try{
+      const {email,password} = await request.validateUsing(loginValidator)
+      const user = await User.verifyCredentials(email,password)
+      const accessToken = await User.accessTokens.create(user)
+      if(user){
+        return response.sendSuccess({accessToken,user},request);
+      }else{
+        return response.sendFail({message:'login Error'},request);
+      }
+    }catch(error){
+      throw error
+    }
+
+  }
+
+  async logout({auth,response,request}:HttpContext){
+     try {
+      await auth.use('api').invalidateToken()
+      return response.sendSuccess('token invalidated', request);
+    } catch (error) {
+      throw error;
+    }
+
   }
 
   async me({auth , response, request}:HttpContext){

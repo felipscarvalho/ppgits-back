@@ -1,22 +1,20 @@
 import User from '#models/user'
 import { loginValidator } from '#validators/auth'
 import { UserValidator } from '#validators/user'
-import { AccessTokensGuard } from '@adonisjs/auth/access_tokens'
 import type { HttpContext } from '@adonisjs/core/http'
 
 export default class AuthController {
   async resister({request, response}:HttpContext){
     try{
-
-    const data = await request.
+      const data = await request.
         validateUsing(UserValidator)
-    const user = await User.create(data)
-    if (user){
-      const accessToken = await User.accessTokens.create(user)
-      response.sendSuccess({accessToken,user},request)
-      }else{
-        response.sendFail({message:'not able to create this user',},request);
-      }
+      const user = await User.create(data)
+      if (user){
+        const accessToken = await User.accessTokens.create(user)
+        response.sendSuccess({accessToken,user},request)
+        }else{
+          response.sendFail({message:'not able to create this user',},request);
+        }
     }catch(error){
       throw error
     }

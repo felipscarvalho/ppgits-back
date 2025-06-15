@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon'
 import { BaseModel, column, hasMany } from '@adonisjs/lucid/orm'
-import Adress from './adress.js'
+import Address from './address.js'
 import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 import { belongsTo } from '@adonisjs/lucid/orm'
 import User from './user.js'
@@ -11,7 +11,7 @@ export default class Employer extends BaseModel {
   declare id: number
 
   @column()
-  declare adress_id: number
+  declare address_id: number
 
   @column()
   declare company_name: string
@@ -25,8 +25,10 @@ export default class Employer extends BaseModel {
   @column()
   declare cnae: string
 
-  @belongsTo(()=> Adress)
-  declare adress: BelongsTo<typeof Adress>
+  @belongsTo(()=> Address,{
+    foreignKey: 'address_id',
+  })
+  declare adress: BelongsTo<typeof Address>
 
   @hasMany(()=> User)
   declare user: HasMany<typeof User>

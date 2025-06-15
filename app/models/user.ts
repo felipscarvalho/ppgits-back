@@ -5,7 +5,7 @@ import { BaseModel, belongsTo, column, hasMany } from '@adonisjs/lucid/orm'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 import { DbAccessTokensProvider } from '@adonisjs/auth/access_tokens'
 
-import Adress from './adress.js'
+import Address from './address.js'
 import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 import Module from './module.js'
 
@@ -74,8 +74,8 @@ export default class User extends compose(BaseModel, AuthFinder) {
   @column()
   declare employer_id: number
 
-  @belongsTo(()=> Adress)
-  declare adress: BelongsTo<typeof Adress>
+  @belongsTo(()=> Address)
+  declare adress: BelongsTo<typeof Address>
 
   @belongsTo(()=> Module,{
     foreignKey: 'module_id'

@@ -5,7 +5,7 @@ import { hasOne } from '@adonisjs/lucid/orm'
 import type { HasOne } from '@adonisjs/lucid/types/relations'
 import Employer from './employer.js'
 
-export default class Adress extends BaseModel {
+export default class Address extends BaseModel {
   static table = 'base.addresses'
   @column({ isPrimary: true })
   declare id: number

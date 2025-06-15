@@ -2,10 +2,23 @@ import vine from '@vinejs/vine'
 
 //validator for User
 //
-export const UserValidator = vine.compile(
+
+export const CreateAddressValidator = vine.compile(
+  vine.object({
+    city: vine.string().trim(),
+    state: vine.string().trim(),
+    street: vine.string().trim(),
+    neighborhood: vine.string().trim().nullable(),
+    complement: vine.string().trim().nullable(),
+    postal_code: vine.string().maxLength(8).trim().nullable(),
+    number: vine.number().nullable()
+  })
+)
+
+export const CreateUserValidator = vine.compile(
   vine.object({
     fullName: vine.string()
-    .trim(),
+    .trim().nullable(),
     email: vine.string()
     .email()
     .normalizeEmail()
@@ -15,8 +28,7 @@ export const UserValidator = vine.compile(
       return !match
     }),
     password: vine.string().trim(),
-    phone: vine.string(),
-    dob: vine.date(),
+    phone: vine.string().maxLength(13).nullable(),
     registration: vine
     .string()
     .trim()
@@ -24,10 +36,9 @@ export const UserValidator = vine.compile(
       const match = await db.query().select('*').from('base.users').where('registration',value).first()
       return !match
     }),
+    gender: vine.string().trim().nullable(),
+    dob: vine.date(),
     status: vine.boolean(),
-    address_id: vine.number(),
-    module_id: vine.number(),
-    gender: vine.string().trim(),
     cpf: vine
     .string()
     .trim()
@@ -47,6 +58,7 @@ export const UserValidator = vine.compile(
       const match = await db.query().select('*').from('base.users').where('pis_pasep',value).first()
       return !match
     }),
+    address_id: vine.number().nullable(),
     salary: vine.number(),
     ctps: vine
     .string()
@@ -56,6 +68,7 @@ export const UserValidator = vine.compile(
       return !match
     }),
     marital_status: vine.string().trim(),
+    module_id: vine.number(),
     employer_id: vine.number(),
   })
 )

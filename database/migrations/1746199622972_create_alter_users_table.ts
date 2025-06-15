@@ -7,7 +7,7 @@ export default class extends BaseSchema {
   async up() {
     this.schema.withSchema(this.schemaName).alterTable(this.tableName,(table)=>{
       table.integer('address_id')
-        .notNullable()
+        .nullable()
         .unique()
         .references('id')
         .inTable('base.addresses')

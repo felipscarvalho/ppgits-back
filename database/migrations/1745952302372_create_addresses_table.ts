@@ -7,14 +7,14 @@ export default class extends BaseSchema {
 
   async up() {
     this.schema.withSchema(this.schemaName).createTable(this.tableName, (table) => {
-      table.increments('id')
+      table.increments('id').notNullable()
       table.string('city').notNullable()
-      table.string('street').notNullable()
+      table.string('street').nullable()
       table.string('state').notNullable()
-      table.string('neighborhood').notNullable()
-      table.string('complement').notNullable()
-      table.string('postal_code',8).notNullable()
-      table.integer('number').notNullable()
+      table.string('neighborhood').nullable()
+      table.string('complement').nullable()
+      table.string('postal_code',8).nullable()
+      table.integer('number').nullable()
 
       table.timestamp('created_at')
       table.timestamp('updated_at')

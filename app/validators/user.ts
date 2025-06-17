@@ -15,6 +15,83 @@ export const CreateAddressValidator = vine.compile(
   })
 )
 
+
+
+export const UpdateUserValidator = vine.compile(
+  vine.object({
+    fullName: vine.string().trim().nullable(),
+
+    email: vine.string()
+      .email()
+      .normalizeEmail()
+      .trim()
+      .unique(async (db, value, field) => {
+        const match = await db.from('users').whereNot('id', field.meta.id).where('email', value).first()
+        return !match
+      })
+      .nullable(),
+
+    password: vine.string().trim().nullable(),
+
+    phone: vine.string().maxLength(13).nullable(),
+
+    registration: vine.string()
+      .trim()
+      .unique(async (db, value, field) => {
+        const match = await db.from('users').whereNot('id', field.meta.id).where('registration', value).first()
+        return !match
+      })
+      .nullable(),
+
+    gender: vine.string().trim().nullable(),
+
+    dob: vine.date().nullable(),
+
+    status: vine.boolean().nullable(),
+
+    cpf: vine.string()
+      .trim()
+      .unique(async (db, value, field) => {
+        const match = await db.from('users').whereNot('id', field.meta.id).where('cpf', value).first()
+        return !match
+      })
+      .nullable(),
+
+    rg: vine.string()
+      .trim()
+      .unique(async (db, value, field) => {
+        const match = await db.from('users').whereNot('id', field.meta.id).where('rg', value).first()
+        return !match
+      })
+      .nullable(),
+
+    pis_pasep: vine.string()
+      .trim()
+      .unique(async (db, value, field) => {
+        const match = await db.from('users').whereNot('id', field.meta.id).where('pis_pasep', value).first()
+        return !match
+      })
+      .nullable(),
+
+    salary: vine.number().nullable(),
+
+    ctps: vine.string()
+      .trim()
+      .unique(async (db, value, field) => {
+        const match = await db.from('users').whereNot('id', field.meta.id).where('ctps', value).first()
+        return !match
+      })
+      .nullable(),
+
+    marital_status: vine.string().trim().nullable(),
+
+    module_id: vine.number().nullable(),
+
+    employer_id: vine.number().nullable(),
+  })
+)
+
+
 export const CreateUserValidator = vine.compile(
   vine.object({
     fullName: vine.string()

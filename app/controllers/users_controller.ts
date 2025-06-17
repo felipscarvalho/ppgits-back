@@ -3,6 +3,8 @@ import User from '#models/user'
 import { CreateAddressValidator, CreateUserValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
 
+//TODO Fazer também para users_job, users_roles,
+
 
 /** literally only lists all users */
 export default class UsersController {

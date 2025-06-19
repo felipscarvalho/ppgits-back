@@ -1,3 +1,4 @@
+
 import vine from '@vinejs/vine'
 
 //validator for User
@@ -148,4 +149,35 @@ export const CreateUserValidator = vine.compile(
     module_id: vine.number(),
     employer_id: vine.number(),
   })
+)
+
+export const CreateUserRoleValidator = vine.compile(
+  vine.array(
+    vine.object({
+    user_id: vine.number().exists(async (db,value)=>{
+      const match = await db.query().select('*').from('base.users').where('id',value).first()
+      return match
+    }).nullable(),
+    role_id:vine.number().exists(async (db,value)=>{
+      const match = await db.query().select('*').from('base.roles').where('id',value).first()
+      return match
+    }),
+    })
+  )
+
+)
+
+export const CreateUserJobValidator = vine.compile(
+  vine.array(
+    vine.object({
+      user_id: vine.number().exists(async (db,value)=>{
+        const match = await db.query().select('*').from('base.users').where('id',value).first()
+        return match
+      }).nullable(),
+      job_id:vine.number().exists(async (db,value)=>{
+        const match = await db.query().select('*').from('base.jobs').where('id',value).first()
+        return match
+      }),
+    })
+  )
 )

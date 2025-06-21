@@ -17,19 +17,19 @@ export default class Address extends BaseModel {
   declare state: string
 
   @column()
-  declare street: string
+  declare street: string | null
 
   @column()
-  declare neighborhood: string
+  declare neighborhood: string | null
 
   @column()
-  declare complement: string
+  declare complement: string | null
 
   @column()
-  declare postal_code: string
+  declare postal_code: string | null
 
   @column()
-  declare number: number
+  declare number: number | null
 
   @hasOne(()=> User)
   declare user: HasOne<typeof User>

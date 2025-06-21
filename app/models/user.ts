@@ -33,13 +33,13 @@ export default class User extends compose(BaseModel, AuthFinder) {
   declare password: string
 
   @column()
-  declare phone: string
+  declare phone: string | null
 
   @column()
   declare registration: string
 
   @column()
-  declare gender: string
+  declare gender: string | null
 
   @column()
   declare dob: DateTime
@@ -57,10 +57,10 @@ export default class User extends compose(BaseModel, AuthFinder) {
   declare pis_pasep: string
 
   @column()
-  declare address_id: number
+  declare address_id?: number | undefined
 
   @column()
-  declare salary: number
+  declare salary: number | null
 
   @column()
   declare ctps: string

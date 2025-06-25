@@ -1,3 +1,4 @@
+
 import { DateTime } from 'luxon'
 import hash from '@adonisjs/core/services/hash'
 import { compose } from '@adonisjs/core/helpers'
@@ -20,10 +21,11 @@ const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
 
 export default class User extends compose(BaseModel, AuthFinder) {
   static table = 'base.users'
+
   @column({ isPrimary: true })
   declare id: number
 
-  @column()
+  @column({ columnName: 'full_name' })
   declare fullName: string | null
 
   @column()
@@ -53,11 +55,11 @@ export default class User extends compose(BaseModel, AuthFinder) {
   @column()
   declare rg: string
 
-  @column()
-  declare pis_pasep: string
+  @column({ columnName: 'pis_pasep' })
+  declare pisPasep: string
 
-  @column()
-  declare address_id?: number | undefined
+  @column({ columnName: 'address_id' })
+  declare addressId?: number | undefined
 
   @column()
   declare salary: number | null
@@ -65,35 +67,39 @@ export default class User extends compose(BaseModel, AuthFinder) {
   @column()
   declare ctps: string
 
-  @column()
-  declare marital_status: string
+  @column({ columnName: 'marital_status' })
+  declare maritalStatus: string
 
-  @column()
-  declare module_id: number
+  @column({ columnName: 'module_id' })
+  declare moduleId: number
 
-  @column()
-  declare employer_id: number
+  @column({ columnName: 'employer_id' })
+  declare employerId: number
 
-  @belongsTo(()=> Address)
-  declare adress: BelongsTo<typeof Address>
+  @belongsTo(() => Address, {
+    foreignKey: 'address_id',
+  })
+  declare address: BelongsTo<typeof Address>
 
-  @belongsTo(()=> Module,{
-    foreignKey: 'module_id'
+  @belongsTo(() => Module, {
+    foreignKey: 'module_id',
   })
   declare module: BelongsTo<typeof Module>
 
-  @belongsTo(()=> Employer)
+  @belongsTo(() => Employer, {
+    foreignKey: 'employer_id',
+  })
   declare employer: BelongsTo<typeof Employer>
 
   @hasMany(() => UsersRole, {
-    foreignKey: 'user_id'
+    foreignKey: 'user_id',
   })
-  declare users_roles: HasMany<typeof UsersRole>
+  declare usersRoles: HasMany<typeof UsersRole>
 
-  @hasMany(() =>UsersJob, {
-    foreignKey: 'user_id'
+  @hasMany(() => UsersJob, {
+    foreignKey: 'user_id',
   })
-  declare user: HasMany<typeof UsersJob>
+  declare usersJobs: HasMany<typeof UsersJob>
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -103,3 +109,4 @@ export default class User extends compose(BaseModel, AuthFinder) {
 
   static accessTokens = DbAccessTokensProvider.forModel(User)
 }
+

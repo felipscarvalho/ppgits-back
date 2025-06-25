@@ -1,3 +1,4 @@
+
 import { DateTime } from 'luxon'
 import { BaseModel, column, hasMany } from '@adonisjs/lucid/orm'
 import type { HasMany } from '@adonisjs/lucid/types/relations'
@@ -14,9 +15,9 @@ export default class Job extends BaseModel {
   declare activity: string
 
   @hasMany(() => UsersJob, {
-    foreignKey: 'job_id'
+    foreignKey: 'job_id',
   })
-  declare job: HasMany<typeof UsersJob>
+  declare usersJobs: HasMany<typeof UsersJob>
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -24,3 +25,4 @@ export default class Job extends BaseModel {
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
 }
+

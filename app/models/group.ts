@@ -1,3 +1,4 @@
+
 import { DateTime } from 'luxon'
 import { BaseModel, column, hasMany, belongsTo } from '@adonisjs/lucid/orm'
 import type { HasMany, BelongsTo } from '@adonisjs/lucid/types/relations'
@@ -8,29 +9,30 @@ import GroupsMenu from './groups_menu.js'
 
 export default class Group extends BaseModel {
   static table = 'base.groups'
+
   @column({ isPrimary: true })
   declare id: number
 
-  @column()
-  declare module_id: number
+  @column({ columnName: 'module_id' })
+  declare moduleId: number
 
   @column()
   declare name: string
 
   @hasMany(() => GroupsRole, {
-    foreignKey: 'group_id'
+    foreignKey: 'group_id',
   })
-  declare group: HasMany<typeof GroupsRole>
+  declare groupsRoles: HasMany<typeof GroupsRole>
 
   @belongsTo(() => Module, {
-    foreignKey: 'module_id'
+    foreignKey: 'module_id',
   })
-  declare modules: BelongsTo<typeof Module>
+  declare module: BelongsTo<typeof Module>
 
   @hasMany(() => GroupsMenu, {
-    foreignKey: 'group_id'
+    foreignKey: 'group_id',
   })
-  declare groups_menus: HasMany<typeof GroupsMenu>
+  declare groupsMenus: HasMany<typeof GroupsMenu>
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -38,3 +40,4 @@ export default class Group extends BaseModel {
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
 }
+

@@ -7,6 +7,7 @@ import Employer from './employer.js'
 
 export default class Address extends BaseModel {
   static table = 'base.addresses'
+
   @column({ isPrimary: true })
   declare id: number
 
@@ -25,16 +26,16 @@ export default class Address extends BaseModel {
   @column()
   declare complement: string | null
 
-  @column()
-  declare postal_code: string | null
+  @column({ columnName: 'postal_code' })
+  declare postalCode: string | null
 
   @column()
   declare number: number | null
 
-  @hasOne(()=> User)
+  @hasOne(() => User)
   declare user: HasOne<typeof User>
 
-  @hasOne(()=> Employer)
+  @hasOne(() => Employer)
   declare employer: HasOne<typeof Employer>
 
   @column.dateTime({ autoCreate: true })

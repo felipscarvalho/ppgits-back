@@ -17,7 +17,7 @@ import UsersController from '#controllers/users_controller'
 //   console.log(ctx.inspect())
 //   return ctx
 // })
-
+router.put('/update',[UsersController,'update'])
 //rout to register a user
 router.post('/register', [UsersController, 'store']).as('create_user')
 //route to logout

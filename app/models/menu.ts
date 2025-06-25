@@ -1,3 +1,4 @@
+
 import { DateTime } from 'luxon'
 import { BaseModel, belongsTo, hasMany, column } from '@adonisjs/lucid/orm'
 import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
@@ -7,14 +8,15 @@ import GroupsMenu from './groups_menu.js'
 
 export default class Menu extends BaseModel {
   static table = 'base.menus'
+
   @column({ isPrimary: true })
   declare id: number
 
-  @column()
-  declare system_id: number
+  @column({ columnName: 'system_id' })
+  declare systemId: number
 
-  @column()
-  declare parent_menu_id: number
+  @column({ columnName: 'parent_menu_id' })
+  declare parentMenuId: number
 
   @column()
   declare path: string
@@ -28,14 +30,14 @@ export default class Menu extends BaseModel {
   @column()
   declare icon: string
 
-  @column()
-  declare is_active: boolean
+  @column({ columnName: 'is_active' })
+  declare isActive: boolean
 
   @column()
   declare order: number
 
-  @column()
-  declare is_hidden: boolean
+  @column({ columnName: 'is_hidden' })
+  declare isHidden: boolean
 
   @belongsTo(() => Module, {
     foreignKey: 'system_id',
@@ -45,7 +47,7 @@ export default class Menu extends BaseModel {
   @hasMany(() => GroupsMenu, {
     foreignKey: 'menu_id',
   })
-  declare menu: HasMany<typeof GroupsMenu>
+  declare groupsMenus: HasMany<typeof GroupsMenu>
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -53,3 +55,4 @@ export default class Menu extends BaseModel {
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
 }
+

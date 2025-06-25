@@ -43,9 +43,14 @@ export default class UsersController {
     const trx = await db.transaction()
 
     try{
-      const result:{address:Address|null,user:User|null,user_roles:UsersRole[]|null,user_jobs:UsersJob[]|null} = {address:null,user:null,user_roles:[],user_jobs:[]}
-      const {address,user,user_roles,user_jobs} =
-        request.only(['address','user','user_roles','user_jobs'])
+      const result:{address:Address|null,user:User|null,userRoles:UsersRole[]|null,userJobs:UsersJob[]|null}
+        =
+        {address:null,
+          user:null,
+          userRoles:[],
+          userJobs:[]}
+      const {address,user,userRoles,userJobs} =
+        request.only(['address','user','userRoles','userJobs'])
 
       if(address){
         const addressPayload = await CreateAddressValidator.validate(address)
@@ -59,9 +64,9 @@ export default class UsersController {
       if(user){
 
         if(result.address){
-          user.address_id = result.address.id
+          user.addressId = result.address.id
         }else{
-          user.address_id = null
+          user.addressId = null
         }
         const userPayload = await CreateUserValidator.validate(user)
         const userR = new User()
@@ -74,46 +79,48 @@ export default class UsersController {
         throw new Error('Not enougth data to create User')
       }
 
-      if(user_roles){
-        if(findDuplicated(user_roles)){
+      if(userRoles){
+        if(findDuplicated(userRoles)){
           throw new Error('Erro duplicated value for role')
         }
-        for (const user_role of user_roles){
-          user_role.user_id = result.user.id
-        }
-        console.log(user_roles)
-        const user_rolesPayload = await CreateUserRoleValidator.validate(user_roles)
+
+        const user_rolesPayload = await CreateUserRoleValidator.validate(userRoles)
         for(const user_rolePayload of user_rolesPayload){
         const user_rolesR = new UsersRole()
-          user_rolesR.fill(user_rolePayload)
+          user_rolesR.roleId = user_rolePayload
+          user_rolesR.userId = result.user.id
           user_rolesR.useTransaction(trx)
           await user_rolesR.save()
-          result.user_roles?.push(user_rolesR)
+          result.userRoles?.push(user_rolesR)
         }
       }
 
-    if(user_jobs){
-        for(const user_job of user_jobs){
-          user_job.user_id = result.user.id
-        }
-        if(findDuplicated(user_jobs)){
+    if(userJobs){
+        if(findDuplicated(userJobs)){
           throw new Error('Erro duplicated value for job')
         }
-        const user_jobsPayload = await CreateUserJobValidator.validate(user_jobs)
+
+        const user_jobsPayload = await CreateUserJobValidator.validate(userJobs)
         for (const user_jobPayload of user_jobsPayload){
         const user_jobsR = new UsersJob()
-          user_jobsR.fill(user_jobPayload)
+          user_jobsR.userId = result.user.id
+          user_jobsR.jobId = user_jobPayload
           user_jobsR.useTransaction(trx)
           await user_jobsR.save()
-          result.user_jobs?.push(user_jobsR)
+          result.userJobs?.push(user_jobsR)
         }
       }
       trx.commit()
       return response.sendSuccess(result,request,201)
     }catch(error){
-      trx.rollback()
+      await trx.rollback()
       throw error
     }
+  }
+
+
+  async update({ request, response, params }: HttpContext) {
+
   }
 
 }

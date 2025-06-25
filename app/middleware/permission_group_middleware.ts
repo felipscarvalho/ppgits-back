@@ -12,17 +12,17 @@ export default class PermissionGroupMiddleware {
     //gets the user
     const user = ctx.auth.getUserOrFail()
     //load usersRoles
-    await user.load('users_roles')
+    await user.load('usersRoles')
     //stores the name of the goups that the user is in
     const userGorupsName: String[] = []
     const groupsRoles: Array<GroupsRole>[] = []
 
     //it iterates into users_roles to load role and then loads group_roles
-    for (const userRoles of user.users_roles) {
+    for (const userRoles of user.usersRoles) {
       await userRoles.load('role')
-      await userRoles.role.load('group_roles')
+      await userRoles.role.load('groupsRoles')
       //store a array of arrrau of group_roles
-      groupsRoles.push(userRoles.role.group_roles)
+      groupsRoles.push(userRoles.role.groupsRoles)
     }
 
     //iterates into groupsRoles and gets the group in each group_roles

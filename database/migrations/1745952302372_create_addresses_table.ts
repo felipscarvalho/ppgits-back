@@ -16,8 +16,9 @@ export default class extends BaseSchema {
       table.string('postal_code',8).nullable()
       table.integer('number').nullable()
 
-      table.timestamp('created_at')
-      table.timestamp('updated_at')
+      table.timestamp('created_at').notNullable()
+      table.timestamp('updated_at').nullable()
+      table.timestamp('deleted_at').nullable()
     })
   }
 

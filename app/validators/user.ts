@@ -60,7 +60,7 @@ export const UpdateUserValidator = vine.compile(
           .first()
         return !match
       }),
-    password: vine.string().trim().nullable(),
+    //password: vine.string().trim().nullable(),
     phone: vine.string().maxLength(13).nullable(),
     registration: vine.string().trim()
       .unique(async (db, value, ctx) => {

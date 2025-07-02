@@ -29,6 +29,9 @@ export default class Address extends BaseModel {
   @column({ columnName: 'postal_code' })
   declare postalCode: string | null
 
+  @column.dateTime()
+  declare deletedAt: DateTime | null
+
   @column()
   declare number: number | null
 
@@ -44,7 +47,5 @@ export default class Address extends BaseModel {
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
 
-  @column.dateTime()
-  declare deletedAt: DateTime
 
 }

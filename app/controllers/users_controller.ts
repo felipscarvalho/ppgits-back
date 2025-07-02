@@ -264,5 +264,36 @@ export default class UsersController {
     }
   }
 
+  async delete({ request, response, params }: HttpContext) {
+    const trx = await db.transaction()
+    try {
+      const user = await User.findOrFail(params.id)
+      console.log(user)
+      const address = await user.load('address')
+      address.deletedAt = DateTime.local()
+
+      await address.useTransaction(trx).save()
+
+      const userRoles = user.usersRoles
+      for(const userRole of userRoles){
+        userRole.deletedAt = DateTime.local()
+        userRole.useTransaction(trx)
+        await userRole.save()
+      }
+
+      const userJobs = user.usersJobs
+      for(const userJob of userJobs){
+        userJob.deletedAt = DateTime.local()
+        userJob.useTransaction(trx)
+        await userJob.save()
+      }
+
+      trx.transaction()
+      response.sendSuccess({message: 'success deleted'},request,204)
+    } catch (error) {
+      trx.rollback()
+      throw error
+    }
+  }
 }
 

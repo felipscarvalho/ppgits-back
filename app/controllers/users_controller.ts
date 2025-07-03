@@ -9,6 +9,7 @@ import { CreateUserJobValidator } from '#validators/user_job';
 import type { HttpContext } from '@adonisjs/core/http'
 import db from '@adonisjs/lucid/services/db';
 import { DateTime } from 'luxon';
+import ReplServiceProvider from '@adonisjs/core/providers/repl_provider';
 
 
 //Resolver o BO de quando existe UserRoles e UserJobs no update
@@ -33,7 +34,41 @@ function findDuplicated(arr: any[]){
 export default class UsersController {
   async index({ response, request }: HttpContext) {
     const users = await User.all();
-    response.sendSuccess(users,request);
+    return response.sendSuccess(users,request);
+  }
+
+  async read({request, response, params}: HttpContext){
+    const result:{address:Address|null,user:User|null,userRoles:UsersRole[]|null,userJobs:UsersJob[]|null}
+        =
+        {address:null,
+          user:null,
+          userRoles:[],
+          userJobs:[]}
+
+    try{
+      const user = await User.query().where('id',params.id).whereNull('deletedAt').first()
+
+      if(user){
+        result.user = user
+        await user?.load('address')
+        const address = user?.address
+        if(address && !address.deletedAt){
+          result.address = address
+        }
+
+        const userRoles = await UsersRole.query().where('user_id',user.id).whereNull('deletedAt')
+        const userJobs = await UsersJob.query().where('user_id',user.id).whereNull('deletedAt')
+
+        result.userRoles = userRoles
+        result.userJobs = userJobs
+      }
+
+      response.sendSuccess(result, request, 200)
+
+    }catch(error){
+      throw error
+    }
+
   }
 
   /** only stores a user */
@@ -268,12 +303,19 @@ export default class UsersController {
     const trx = await db.transaction()
     try {
       const user = await User.findOrFail(params.id)
-      console.log(user)
-      const address = await user.load('address')
+
+      user.deletedAt = DateTime.local()
+      user.useTransaction(trx)
+      user.save()
+
+      await user.load('address')
+      const address = user.address
+      console.log(address)
       address.deletedAt = DateTime.local()
 
       await address.useTransaction(trx).save()
 
+      await user.load('usersRoles')
       const userRoles = user.usersRoles
       for(const userRole of userRoles){
         userRole.deletedAt = DateTime.local()
@@ -281,15 +323,15 @@ export default class UsersController {
         await userRole.save()
       }
 
+      await user.load('usersJobs')
       const userJobs = user.usersJobs
       for(const userJob of userJobs){
         userJob.deletedAt = DateTime.local()
         userJob.useTransaction(trx)
         await userJob.save()
       }
-
-      trx.transaction()
-      response.sendSuccess({message: 'success deleted'},request,204)
+      trx.commit()
+      response.sendSuccess({message: 'success deleted'},request,200)
     } catch (error) {
       trx.rollback()
       throw error

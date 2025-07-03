@@ -18,6 +18,7 @@ import UsersController from '#controllers/users_controller'
 //   return ctx
 // })
 router.delete('/delete/:id',[UsersController,'delete'])
+router.get('/read/:id',[UsersController,'read'])
 
 router.put('/update',[UsersController,'update'])
 //rout to register a user

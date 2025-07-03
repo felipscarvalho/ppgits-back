@@ -1,5 +1,3 @@
-
-
 import { DateTime } from 'luxon'
 import hash from '@adonisjs/core/services/hash'
 import { compose } from '@adonisjs/core/helpers'
@@ -77,9 +75,7 @@ export default class User extends compose(BaseModel, AuthFinder) {
   @column({ columnName: 'employer_id' })
   declare employerId: number
 
-  @belongsTo(() => Address, {
-    foreignKey: 'address_id',
-  })
+  @belongsTo(() => Address)
   declare address: BelongsTo<typeof Address>
 
   @belongsTo(() => Module, {
@@ -92,14 +88,10 @@ export default class User extends compose(BaseModel, AuthFinder) {
   })
   declare employer: BelongsTo<typeof Employer>
 
-  @hasMany(() => UsersRole, {
-    foreignKey: 'user_id',
-  })
+  @hasMany(() => UsersRole)
   declare usersRoles: HasMany<typeof UsersRole>
 
-  @hasMany(() => UsersJob, {
-    foreignKey: 'user_id',
-  })
+  @hasMany(() => UsersJob)
   declare usersJobs: HasMany<typeof UsersJob>
 
   @column.dateTime({ autoCreate: true })

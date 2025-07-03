@@ -1,5 +1,4 @@
 import { Response } from '@adonisjs/core/http'
-import { HttpContext } from '@adonisjs/core/http'
 
 //Macro used to add the sendSuccess method into the class response
 Response.macro('sendSuccess', function (this:Response, data:any,request:Request,status = 200){

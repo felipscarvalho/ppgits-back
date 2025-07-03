@@ -1,3 +1,4 @@
+
 import { DateTime } from 'luxon'
 import { BaseModel, column, belongsTo } from '@adonisjs/lucid/orm'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
@@ -7,11 +8,12 @@ import Role from './role.js'
 
 export default class UsersRole extends BaseModel {
   static table = 'base.users_roles'
-  @column({ isPrimary: true })
-  declare user_id: number
 
-  @column({ isPrimary: true })
-  declare role_id: number
+  @column({ isPrimary: true, columnName: 'user_id' })
+  declare userId: number
+
+  @column({ isPrimary: true, columnName: 'role_id' })
+  declare roleId: number
 
   @belongsTo(() => User, {
     foreignKey: 'user_id',
@@ -28,4 +30,8 @@ export default class UsersRole extends BaseModel {
 
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
+
+  @column.dateTime()
+  declare deletedAt: DateTime | null
 }
+

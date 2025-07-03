@@ -7,16 +7,17 @@ import Menu from './menu.js'
 
 export default class GroupsMenu extends BaseModel {
   static table = 'base.groups_menus'
-  @column({ isPrimary: true })
-  declare group_id: number
 
-  @column({ isPrimary: true })
-  declare menu_id: number
+  @column({ isPrimary: true, columnName: 'group_id' })
+  declare groupId: number
+
+  @column({ isPrimary: true, columnName: 'menu_id' })
+  declare menuId: number
 
   @belongsTo(() => Group, {
     foreignKey: 'group_id',
   })
-  declare groups_menus: BelongsTo<typeof Group>
+  declare group: BelongsTo<typeof Group>
 
   @belongsTo(() => Menu, {
     foreignKey: 'menu_id',
@@ -28,4 +29,8 @@ export default class GroupsMenu extends BaseModel {
 
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
+
+  @column.dateTime()
+  declare deletedAt: DateTime
 }
+

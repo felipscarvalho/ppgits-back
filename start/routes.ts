@@ -11,14 +11,18 @@ import AuthController from '#controllers/auth_controller'
 import router from '@adonisjs/core/services/router'
 import { middleware } from './kernel.js'
 import MenusController from '#controllers/menus_controller'
+import UsersController from '#controllers/users_controller'
 
 // router.get('/', (ctx) => {
 //   console.log(ctx.inspect())
 //   return ctx
 // })
+router.delete('/delete/:id',[UsersController,'delete'])
+router.get('/read/:id',[UsersController,'read'])
 
+router.put('/update',[UsersController,'update'])
 //rout to register a user
-router.post('/register', [AuthController, 'resister']).as('auth.register')
+router.post('/register', [UsersController, 'store']).as('create_user')
 //route to logout
 router.post('/login', [AuthController, 'login']).as('auth.login')
 //rout to login

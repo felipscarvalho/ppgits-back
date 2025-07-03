@@ -15,32 +15,32 @@ export default class MenusController {
     // Get the currently authenticated user or throw an error if none
     const user = await auth.getUserOrFail()
     // Load all user roles associated with the user
-    await user.load('users_roles')
+    await user.load('usersRoles')
 
     // Array to hold the unique GroupsMenu instances
     const groupsMenu: GroupsMenu[] = []
 
     // Iterate over each role assigned to the user
-    for (const userRole of user.users_roles) {
+    for (const userRole of user.usersRoles) {
       // Load the role details for the userRole
       await userRole.load('role')
       // Load the groups_roles associated with this role
-      await userRole.role.load('group_roles')
+      await userRole.role.load('groupsRoles')
 
       // Iterate over each groupRole associated with the role
-      for (const groupRole of userRole.role.group_roles) {
+      for (const groupRole of userRole.role.groupsRoles) {
         // Load the group details for this groupRole
         await groupRole.load('group')
         // Load all groups_menus associated with this group
-        await groupRole.group.load('groups_menus')
+        await groupRole.group.load('groupsMenus')
 
         // Iterate over each groups_menu of the group
-        for (const groupMenu of groupRole.group.groups_menus) {
+        for (const groupMenu of groupRole.group.groupsMenus) {
           // Load the menu related to this groups_menu
           await groupMenu.load('menu')
 
           // Check if this menu is already in the groupsMenu array (avoid duplicates)
-          const menusExists = groupsMenu.some((m) => m.menu_id === groupMenu.menu_id)
+          const menusExists = groupsMenu.some((m) => m.menuId === groupMenu.menuId)
           if (!menusExists) {
             // If not yet included, add it to the groupsMenu array
             groupsMenu.push(groupMenu)

@@ -5,7 +5,7 @@ import { BaseModel, belongsTo, column, hasMany } from '@adonisjs/lucid/orm'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 import { DbAccessTokensProvider } from '@adonisjs/auth/access_tokens'
 
-import Adress from './adress.js'
+import Address from './address.js'
 import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 import Module from './module.js'
 
@@ -20,10 +20,11 @@ const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
 
 export default class User extends compose(BaseModel, AuthFinder) {
   static table = 'base.users'
+
   @column({ isPrimary: true })
   declare id: number
 
-  @column()
+  @column({ columnName: 'full_name' })
   declare fullName: string | null
 
   @column()
@@ -33,13 +34,13 @@ export default class User extends compose(BaseModel, AuthFinder) {
   declare password: string
 
   @column()
-  declare phone: string
+  declare phone: string | null
 
   @column()
   declare registration: string
 
   @column()
-  declare gender: string
+  declare gender: string | null
 
   @column()
   declare dob: DateTime
@@ -53,47 +54,45 @@ export default class User extends compose(BaseModel, AuthFinder) {
   @column()
   declare rg: string
 
-  @column()
-  declare pis_pasep: string
+  @column({ columnName: 'pis_pasep' })
+  declare pisPasep: string
+
+  @column({ columnName: 'address_id' })
+  declare addressId: number
 
   @column()
-  declare address_id: number
-
-  @column()
-  declare salary: number
+  declare salary: number | null
 
   @column()
   declare ctps: string
 
-  @column()
-  declare marital_status: string
+  @column({ columnName: 'marital_status' })
+  declare maritalStatus: string
 
-  @column()
-  declare module_id: number
+  @column({ columnName: 'module_id' })
+  declare moduleId: number
 
-  @column()
-  declare employer_id: number
+  @column({ columnName: 'employer_id' })
+  declare employerId: number
 
-  @belongsTo(()=> Adress)
-  declare adress: BelongsTo<typeof Adress>
+  @belongsTo(() => Address)
+  declare address: BelongsTo<typeof Address>
 
-  @belongsTo(()=> Module,{
-    foreignKey: 'module_id'
+  @belongsTo(() => Module, {
+    foreignKey: 'module_id',
   })
   declare module: BelongsTo<typeof Module>
 
-  @belongsTo(()=> Employer)
+  @belongsTo(() => Employer, {
+    foreignKey: 'employer_id',
+  })
   declare employer: BelongsTo<typeof Employer>
 
-  @hasMany(() => UsersRole, {
-    foreignKey: 'user_id'
-  })
-  declare users_roles: HasMany<typeof UsersRole>
+  @hasMany(() => UsersRole)
+  declare usersRoles: HasMany<typeof UsersRole>
 
-  @hasMany(() =>UsersJob, {
-    foreignKey: 'user_id'
-  })
-  declare user: HasMany<typeof UsersJob>
+  @hasMany(() => UsersJob)
+  declare usersJobs: HasMany<typeof UsersJob>
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -101,5 +100,9 @@ export default class User extends compose(BaseModel, AuthFinder) {
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
 
+  @column.dateTime()
+  declare deletedAt: DateTime
+
   static accessTokens = DbAccessTokensProvider.forModel(User)
 }
+

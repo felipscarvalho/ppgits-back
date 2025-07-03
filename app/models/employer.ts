@@ -1,20 +1,21 @@
+
 import { DateTime } from 'luxon'
-import { BaseModel, column, hasMany } from '@adonisjs/lucid/orm'
-import Adress from './adress.js'
+import { BaseModel, column, hasMany, belongsTo } from '@adonisjs/lucid/orm'
+import Address from './address.js'
 import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
-import { belongsTo } from '@adonisjs/lucid/orm'
 import User from './user.js'
 
 export default class Employer extends BaseModel {
   static table = 'base.employers'
+
   @column({ isPrimary: true })
   declare id: number
 
-  @column()
-  declare adress_id: number
+  @column({ columnName: 'address_id' })
+  declare addressId: number
 
-  @column()
-  declare company_name: string
+  @column({ columnName: 'company_name' })
+  declare companyName: string
 
   @column()
   declare cnpj: string
@@ -25,10 +26,12 @@ export default class Employer extends BaseModel {
   @column()
   declare cnae: string
 
-  @belongsTo(()=> Adress)
-  declare adress: BelongsTo<typeof Adress>
+  @belongsTo(() => Address, {
+    foreignKey: 'address_id',
+  })
+  declare address: BelongsTo<typeof Address>
 
-  @hasMany(()=> User)
+  @hasMany(() => User)
   declare user: HasMany<typeof User>
 
   @column.dateTime({ autoCreate: true })
@@ -36,4 +39,8 @@ export default class Employer extends BaseModel {
 
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
+
+  @column.dateTime()
+  declare deletedAt: DateTime
 }
+

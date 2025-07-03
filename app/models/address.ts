@@ -5,8 +5,9 @@ import { hasOne } from '@adonisjs/lucid/orm'
 import type { HasOne } from '@adonisjs/lucid/types/relations'
 import Employer from './employer.js'
 
-export default class Adress extends BaseModel {
+export default class Address extends BaseModel {
   static table = 'base.addresses'
+
   @column({ isPrimary: true })
   declare id: number
 
@@ -17,24 +18,27 @@ export default class Adress extends BaseModel {
   declare state: string
 
   @column()
-  declare street: string
+  declare street: string | null
 
   @column()
-  declare neighborhood: string
+  declare neighborhood: string | null
 
   @column()
-  declare complement: string
+  declare complement: string | null
+
+  @column({ columnName: 'postal_code' })
+  declare postalCode: string | null
+
+  @column.dateTime()
+  declare deletedAt: DateTime | null
 
   @column()
-  declare postal_code: string
+  declare number: number | null
 
-  @column()
-  declare number: number
-
-  @hasOne(()=> User)
+  @hasOne(() => User)
   declare user: HasOne<typeof User>
 
-  @hasOne(()=> Employer)
+  @hasOne(() => Employer)
   declare employer: HasOne<typeof Employer>
 
   @column.dateTime({ autoCreate: true })
@@ -42,4 +46,6 @@ export default class Adress extends BaseModel {
 
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
+
+
 }

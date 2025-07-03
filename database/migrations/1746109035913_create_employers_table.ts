@@ -3,7 +3,7 @@ import { BaseSchema } from '@adonisjs/lucid/schema'
 export default class extends BaseSchema {
   protected tableName = 'employers'
   protected schemaName = 'base'
-  
+
   async up() {
     this.schema.withSchema(this.schemaName).createTable(this.tableName, (table) => {
       table.increments('id')
@@ -17,6 +17,7 @@ export default class extends BaseSchema {
 
       table.timestamp('created_at')
       table.timestamp('updated_at')
+      table.timestamp('deleted_at').nullable()
     })
   }
 

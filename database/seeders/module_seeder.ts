@@ -8,22 +8,22 @@ export default class extends BaseSeeder {
       {
         id: 1,
         name: 'PCMSO',
-        alias: 'pcmso'
+        alias: 'pcmso',
       },
       {
         id: 2,
         name: 'Psicologia',
-        alias: 'psicologia'
+        alias: 'psicologia',
       },
       {
         id: 3,
         name: 'Manutenção',
-        alias: 'manutencao'
+        alias: 'manutencao',
       },
       {
         id: 4,
         name: 'Esportes',
-        alias: 'esporte'
+        alias: 'esporte',
       },
     ])
   }

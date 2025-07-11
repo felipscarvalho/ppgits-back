@@ -1,4 +1,3 @@
-
 import vine from '@vinejs/vine'
 
 export const CreateAddressValidator = vine.compile(
@@ -9,7 +8,6 @@ export const CreateAddressValidator = vine.compile(
     neighborhood: vine.string().trim().nullable(),
     complement: vine.string().trim().nullable(),
     postalCode: vine.string().maxLength(8).trim().nullable(),
-    number: vine.number().nullable()
+    number: vine.number().nullable(),
   })
 )
-

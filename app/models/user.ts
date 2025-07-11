@@ -58,7 +58,7 @@ export default class User extends compose(BaseModel, AuthFinder) {
   declare pisPasep: string
 
   @column({ columnName: 'address_id' })
-  declare addressId: number
+  declare addressId: number | null
 
   @column()
   declare salary: number | null

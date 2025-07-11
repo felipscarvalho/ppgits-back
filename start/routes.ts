@@ -17,10 +17,10 @@ import UsersController from '#controllers/users_controller'
 //   console.log(ctx.inspect())
 //   return ctx
 // })
-router.delete('/delete/:id',[UsersController,'delete'])
-router.get('/read/:id',[UsersController,'read'])
+router.delete('/delete/:id', [UsersController, 'delete'])
+router.get('/read/:id', [UsersController, 'read'])
 
-router.put('/update',[UsersController,'update'])
+router.put('/update', [UsersController, 'update'])
 //rout to register a user
 router.post('/register', [UsersController, 'store']).as('create_user')
 //route to logout

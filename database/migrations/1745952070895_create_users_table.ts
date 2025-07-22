@@ -22,7 +22,7 @@ export default class extends BaseSchema {
       table.string('ctps', 100).notNullable()
       table.string('marital_status', 100).nullable()
       table.string('registration_type').nullable()
-      table.string('registration_value').nullable()
+      table.string('registration_value').nullable().unique()
 
       table.timestamp('created_at').nullable()
       table.timestamp('updated_at').nullable()

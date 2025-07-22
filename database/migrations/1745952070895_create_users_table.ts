@@ -11,7 +11,7 @@ export default class extends BaseSchema {
       table.string('email', 254).notNullable().unique()
       table.string('password').notNullable()
       table.string('phone', 13).nullable().unique()
-      table.string('registration', 254).nullable().unique() // numero de matricula
+      table.string('internal_code', 254).nullable().unique() // numero de matricula
       table.string('gender', 100).nullable()
       table.timestamp('dob').nullable()
       table.boolean('status').nullable()
@@ -21,6 +21,8 @@ export default class extends BaseSchema {
       table.double('salary').nullable()
       table.string('ctps', 100).notNullable()
       table.string('marital_status', 100).nullable()
+      table.string('registration_type').nullable()
+      table.string('registration_value').nullable()
 
       table.timestamp('created_at').nullable()
       table.timestamp('updated_at').nullable()

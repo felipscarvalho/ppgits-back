@@ -8,8 +8,21 @@ export default class extends BaseSchema {
   async up() {
     this.schema.withSchema(this.schemaName).createTable(this.tableName, (table) => {
       table.primary(['user_id', 'role_id'])
-      table.integer('user_id').unsigned().references('id').inTable('base.users').onDelete('CASCADE').onUpdate('CASCADE')
-      table.integer('role_id').unsigned().references('id').inTable('base.roles').onDelete('CASCADE').onUpdate('CASCADE')
+      table.integer('user_id')
+        .unsigned()
+        .references('id')
+        .inTable('base.users')
+        .onDelete('CASCADE')
+        .onUpdate('CASCADE')
+      table.integer('role_id')
+        .unsigned()
+        .references('id')
+        .inTable('base.roles')
+        .onDelete('CASCADE')
+        .onUpdate('CASCADE')
+      table.boolean('is_supervisor')
+        .defaultTo(false)
+        .notNullable()
 
 
       table.timestamp('created_at')

@@ -12,9 +12,15 @@ export default class extends BaseSchema {
         .references('id')
         .inTable('base.addresses')
         .onDelete('CASCADE') //lembrar de referenciar a endereço
-      table.integer('module_id').notNullable().references('id').inTable('base.modules') //lembrar de referenciar a modulos
+      table.integer('module_id')
+        .notNullable()
+        .references('id')
+        .inTable('base.modules') //lembrar de referenciar a modulos
 
-      table.integer('employer_id').notNullable().references('id').inTable('base.employers')
+      table.integer('employer_id')
+        .notNullable()
+        .references('id')
+        .inTable('base.employers')
     })
   }
 

@@ -1,11 +1,14 @@
 
 import { DateTime } from 'luxon'
-import { BaseModel, column, hasMany } from '@adonisjs/lucid/orm'
-import type { HasMany } from '@adonisjs/lucid/types/relations'
+import { BaseModel, belongsTo, column, hasMany } from '@adonisjs/lucid/orm'
+import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
+import { compose } from '@adonisjs/core/helpers'
 
 import UsersJob from './users_job.js'
+import Role from './role.js'
+import { SoftDeletes } from 'adonis-lucid-soft-deletes'
 
-export default class Job extends BaseModel {
+export default class Job extends compose(BaseModel,SoftDeletes) {
   static table = 'base.jobs'
 
   @column({ isPrimary: true })
@@ -13,6 +16,12 @@ export default class Job extends BaseModel {
 
   @column()
   declare activity: string
+
+  @column()
+  declare roleId: number
+
+  @belongsTo(() => Role)
+  declare role: BelongsTo<typeof Role>
 
   @hasMany(() => UsersJob, {
     foreignKey: 'job_id',

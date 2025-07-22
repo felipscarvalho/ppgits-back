@@ -37,7 +37,7 @@ export default class User extends compose(BaseModel, AuthFinder) {
   declare phone: string | null
 
   @column()
-  declare registration: string
+  declare internalCode: string
 
   @column()
   declare gender: string | null
@@ -53,6 +53,12 @@ export default class User extends compose(BaseModel, AuthFinder) {
 
   @column()
   declare rg: string
+
+  @column()
+  declare registrationType: string
+
+  @column()
+  declare registrationValue: string
 
   @column({ columnName: 'pis_pasep' })
   declare pisPasep: string

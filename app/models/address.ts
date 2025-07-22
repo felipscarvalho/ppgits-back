@@ -4,8 +4,10 @@ import User from './user.js'
 import { hasOne } from '@adonisjs/lucid/orm'
 import type { HasOne } from '@adonisjs/lucid/types/relations'
 import Employer from './employer.js'
+import { compose } from '@adonisjs/core/helpers'
+import { SoftDeletes } from 'adonis-lucid-soft-deletes'
 
-export default class Address extends BaseModel {
+export default class Address extends compose(BaseModel, SoftDeletes) {
   static table = 'base.addresses'
 
   @column({ isPrimary: true })

@@ -1,12 +1,14 @@
 
 import { DateTime } from 'luxon'
-import { BaseModel, belongsTo, hasMany, column } from '@adonisjs/lucid/orm'
-import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
+import { BaseModel, belongsTo, column, hasMany } from '@adonisjs/lucid/orm'
+import type { BelongsTo, HasMany} from '@adonisjs/lucid/types/relations'
 
 import Module from '#models/module'
-import GroupsMenu from './groups_menu.js'
+import RoleMenu from './role_menu.js'
+import { compose } from '@adonisjs/core/helpers'
+import { SoftDeletes } from 'adonis-lucid-soft-deletes'
 
-export default class Menu extends BaseModel {
+export default class Menu extends compose(BaseModel,SoftDeletes) {
   static table = 'base.menus'
 
   @column({ isPrimary: true })
@@ -44,10 +46,9 @@ export default class Menu extends BaseModel {
   })
   declare module: BelongsTo<typeof Module>
 
-  @hasMany(() => GroupsMenu, {
-    foreignKey: 'menu_id',
-  })
-  declare groupsMenus: HasMany<typeof GroupsMenu>
+  @hasMany(()=>RoleMenu)
+  declare roleMenus: HasMany<typeof RoleMenu>
+
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

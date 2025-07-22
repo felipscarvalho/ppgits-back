@@ -9,7 +9,12 @@ export default class extends BaseSchema {
     this.schema.withSchema(this.schemaName).createTable(this.tableName, (table) => {
       table.increments('id').notNullable()
 
-      table.integer('system_id').unsigned().references('id').inTable('base.modules').onDelete('CASCADE').onUpdate('CASCADE')
+      table.integer('system_id')
+        .unsigned()
+        .references('id')
+        .inTable('base.modules')
+        .onDelete('CASCADE')
+        .onUpdate('CASCADE')
       table.integer('parent_menu_id')
       table.string('path')
       table.string('name')

@@ -4,8 +4,10 @@ import type { HasMany } from '@adonisjs/lucid/types/relations'
 
 import Menu from '#models/menu'
 import User from '#models/user'
+import { compose } from '@adonisjs/core/helpers'
+import { SoftDeletes } from 'adonis-lucid-soft-deletes'
 
-export default class Module extends BaseModel {
+export default class Module extends compose(BaseModel,SoftDeletes)  {
   static table = 'base.modules'
 
   @column({ isPrimary: true })

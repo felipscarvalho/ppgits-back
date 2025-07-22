@@ -5,8 +5,10 @@ import type { BelongsTo, HasMany} from '@adonisjs/lucid/types/relations'
 
 import Module from '#models/module'
 import RoleMenu from './role_menu.js'
+import { compose } from '@adonisjs/core/helpers'
+import { SoftDeletes } from 'adonis-lucid-soft-deletes'
 
-export default class Menu extends BaseModel {
+export default class Menu extends compose(BaseModel,SoftDeletes) {
   static table = 'base.menus'
 
   @column({ isPrimary: true })

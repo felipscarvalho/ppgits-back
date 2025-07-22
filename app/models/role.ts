@@ -1,10 +1,11 @@
 
 import { DateTime } from 'luxon'
-import { BaseModel, hasMany, column } from '@adonisjs/lucid/orm'
+import { BaseModel, hasMany, column} from '@adonisjs/lucid/orm'
 import type { HasMany } from '@adonisjs/lucid/types/relations'
 
 import UsersRole from './users_role.js'
-import GroupsRole from './groups_role.js'
+import Job from './job.js'
+import RoleMenu from './role_menu.js'
 
 export default class Role extends BaseModel {
   static table = 'base.roles'
@@ -26,10 +27,12 @@ export default class Role extends BaseModel {
   })
   declare usersRoles: HasMany<typeof UsersRole>
 
-  @hasMany(() => GroupsRole, {
-    foreignKey: 'role_id',
-  })
-  declare groupsRoles: HasMany<typeof GroupsRole>
+  @hasMany(()=>RoleMenu)
+  declare roleMenus: HasMany<typeof RoleMenu>
+
+
+  @hasMany(()=> Job)
+  declare jobs: HasMany<typeof Job>
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

@@ -1,9 +1,10 @@
 
 import { DateTime } from 'luxon'
-import { BaseModel, column, hasMany } from '@adonisjs/lucid/orm'
-import type { HasMany } from '@adonisjs/lucid/types/relations'
+import { BaseModel, belongsTo, column, hasMany } from '@adonisjs/lucid/orm'
+import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 
 import UsersJob from './users_job.js'
+import Role from './role.js'
 
 export default class Job extends BaseModel {
   static table = 'base.jobs'
@@ -13,6 +14,12 @@ export default class Job extends BaseModel {
 
   @column()
   declare activity: string
+
+  @column()
+  declare roleId: number
+
+  @belongsTo(() => Role)
+  declare role: BelongsTo<typeof Role>
 
   @hasMany(() => UsersJob, {
     foreignKey: 'job_id',

@@ -8,7 +8,8 @@ export class UserService {
 
   }
 
-  async getUserRoles(user:User){
+  static async getUserRoles(user:User){
+
     await user.load('usersRoles')
     const userRoles = user.usersRoles
     const roles:Role[] = []

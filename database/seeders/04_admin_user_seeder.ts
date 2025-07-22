@@ -45,8 +45,8 @@ export default class AdminUserSeeder {
       maritalStatus: 'Solteiro',
       moduleId: 1, // Use o ID de um módulo válido no seu banco de dados
       employerId: employer.id, // Use o ID de um empregador válido no seu banco de dados
-      registration_type: "seila",
-      registration_value: "xxxx",
+      registrationType: "seila",
+      registrationValue: "xxxx",
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
       deletedAt: DateTime.now(),

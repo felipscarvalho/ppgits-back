@@ -12,13 +12,14 @@ import Module from './module.js'
 import UsersRole from './users_role.js'
 import UsersJob from './users_job.js'
 import Employer from './employer.js'
+import { SoftDeletes } from 'adonis-lucid-soft-deletes'
 
 const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
   uids: ['email'],
   passwordColumnName: 'password',
 })
 
-export default class User extends compose(BaseModel, AuthFinder) {
+export default class User extends compose(BaseModel, AuthFinder, SoftDeletes) {
   static table = 'base.users'
 
   @column({ isPrimary: true })

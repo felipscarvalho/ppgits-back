@@ -31,7 +31,7 @@ router.delete('/logout', [AuthController, 'logout']).as('auth.logout').use([midd
 router
   .get('/me', [AuthController, 'me'])
   .as('auth.me')
-  .use([middleware.auth(), middleware.permissionGroup(['hr-department'])])
+  .use([middleware.auth(), middleware.permissionRole(['test_role'])])
 
 //router that only returns menus for the especifics users
 router.get('/menus', [MenusController, 'index']).use(middleware.auth())

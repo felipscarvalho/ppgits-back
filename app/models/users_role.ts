@@ -22,9 +22,7 @@ export default class UsersRole extends compose(BaseModel,SoftDeletes) {
   })
   declare user: BelongsTo<typeof User>
 
-  @belongsTo(() => Role, {
-    foreignKey: 'role_id',
-  })
+  @belongsTo(() => Role)
   declare role: BelongsTo<typeof Role>
 
   @column.dateTime({ autoCreate: true })

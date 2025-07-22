@@ -55,10 +55,10 @@ export default class User extends compose(BaseModel, AuthFinder) {
   declare rg: string
 
   @column()
-  declare registration_type: string
+  declare registrationType: string
 
   @column()
-  declare registration_value: string
+  declare registrationValue: string
 
   @column({ columnName: 'pis_pasep' })
   declare pisPasep: string

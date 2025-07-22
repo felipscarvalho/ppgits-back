@@ -15,7 +15,7 @@ export const CreateUserValidator = vine.compile(
       }),
     password: vine.string().trim(),
     phone: vine.string().maxLength(13).nullable(),
-    registration: vine
+    internalCode: vine
       .string()
       .trim()
       .unique(async (db, value) => {
@@ -23,10 +23,10 @@ export const CreateUserValidator = vine.compile(
           .query()
           .select('*')
           .from('base.users')
-          .where('registration', value)
+          .where('internal_code', value)
           .first()
         return !match
-      }),
+      }).nullable(),
     gender: vine.string().trim().nullable(),
     dob: vine.date(),
     status: vine.boolean(),
@@ -68,6 +68,18 @@ export const CreateUserValidator = vine.compile(
     maritalStatus: vine.string().trim(), // camelCase
     moduleId: vine.number(), // camelCase
     employerId: vine.number(), // camelCase
+    registrationType: vine
+      .string()
+      .trim()
+      .nullable(),
+    registrationValue: vine
+        .string()
+        .trim()
+        .unique(async (db, value) => {
+          const match = await db.query().select('*').from('base.users').where('registration_value', value).first()
+          return !match
+        }),
+
   })
 )
 

@@ -9,7 +9,6 @@ export type userRelatives = {
     userRoles: UsersRole[] | null
     userJobs: UsersJob[] | null
 }
-
 export function initUserRelatives():userRelatives {
   return {
     address: null,

@@ -22,30 +22,8 @@ export default class UsersController {
   }
 
   async read({ request, response, params }: HttpContext) {
-    const result: {
-      address: Address | null
-      user: User | null
-      userRoles: UsersRole[] | null
-      userJobs: UsersJob[] | null
-    } = { address: null, user: null, userRoles: [], userJobs: [] }
-
     try {
-      const user = await User.query().where('id', params.id).whereNull('deletedAt').first()
-
-      if (user) {
-        result.user = user
-        await user?.load('address')
-        const address = user?.address
-        if (address && !address.deletedAt) {
-          result.address = address
-        }
-
-        const userRoles = await UsersRole.query().where('user_id', user.id).whereNull('deletedAt')
-        const userJobs = await UsersJob.query().where('user_id', user.id).whereNull('deletedAt')
-
-        result.userRoles = userRoles
-        result.userJobs = userJobs
-      }
+      const result = await UserService.readUser(params.id)
 
       response.sendSuccess(result, request, 200)
     } catch (error) {
@@ -58,13 +36,13 @@ export default class UsersController {
   async store({ request, response }: HttpContext) {
     try {
         const { address, user, userRoles, userJobs } = request.only([
-        'address',
-        'user',
-        'userRoles',
-        'userJobs',
-      ])
+                                                                    'address',
+                                                                    'user',
+                                                                    'userRoles',
+                                                                    'userJobs',
+                                                                  ])
 
-      const result = UserService.createUser({address,user,userRoles,userJobs})
+      const result = await UserService.createUser({address,user,userRoles,userJobs})
 
       return response.sendSuccess(result, request, 201)
     } catch (error) {
@@ -229,40 +207,10 @@ export default class UsersController {
   }
 
   async delete({ request, response, params }: HttpContext) {
-    const trx = await db.transaction()
     try {
-      const user = await User.findOrFail(params.id)
-
-      user.deletedAt = DateTime.local()
-      user.useTransaction(trx)
-      user.save()
-
-      await user.load('address')
-      const address = user.address
-      console.log(address)
-      address.deletedAt = DateTime.local()
-
-      await address.useTransaction(trx).save()
-
-      await user.load('usersRoles')
-      const userRoles = user.usersRoles
-      for (const userRole of userRoles) {
-        userRole.deletedAt = DateTime.local()
-        userRole.useTransaction(trx)
-        await userRole.save()
-      }
-
-      await user.load('usersJobs')
-      const userJobs = user.usersJobs
-      for (const userJob of userJobs) {
-        userJob.deletedAt = DateTime.local()
-        userJob.useTransaction(trx)
-        await userJob.save()
-      }
-      trx.commit()
+      await UserService.deleteUser(params.id)
       response.sendSuccess({ message: 'success deleted' }, request, 200)
     } catch (error) {
-      trx.rollback()
       throw error
     }
   }

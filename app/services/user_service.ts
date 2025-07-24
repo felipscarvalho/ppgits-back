@@ -3,7 +3,7 @@ import Role from "#models/role";
 import { initUserRelatives, userRelatives } from "./usefultype_service.js";
 import { AddressService } from "./address_service.js";
 import db from "@adonisjs/lucid/services/db";
-import { CreateUserValidator } from "#validators/user";
+import { CreateUserValidator, UpdateUserValidator } from "#validators/user";
 import { DateTime } from "luxon";
 import { UserRoleService } from "./user_role_service.js";
 import { UserJobService } from "./user_job_service.js";
@@ -32,6 +32,7 @@ export class UserService {
         dob: DateTime.fromJSDate(rawPayload.dob), // agora é DateTime
       }
       const userR = new User()
+      //TODO sove this problem with types
       userR.fill(userPayload)
       userR.useTransaction(trx)
       await userR.save()
@@ -44,12 +45,109 @@ export class UserService {
       if(input.userJobs){
         result.userJobs = await UserJobService.CreateUserJob(input.userJobs,userR,trx)
       }
-      trx.commit()
+      await trx.commit()
       return result
     } catch (error) {
-      trx.rollback()
+      await trx.rollback()
       throw error
     }
+  }
+
+  static async readUser(id:number){
+    try {
+
+      const result = initUserRelatives()
+      const user = await User.findOrFail(id)
+      result.user = user
+
+      await user.load('address')
+      const address = user.address
+      result.address = address
+
+      await user.load('usersRoles')
+      const userRoles = user.usersRoles
+      result.userRoles = userRoles
+
+      await user.load('usersJobs')
+      const userJobs = user.usersJobs
+      result.userJobs = userJobs
+
+      return result
+
+    } catch (error) {
+      throw error
+    }
+  }
+
+  static async deleteUser(id:number){
+    const trx = await db.transaction()
+    try {
+      const user = await User.findOrFail(id)
+      user.useTransaction(trx)
+
+      await user.load('address')
+      if(user.address){
+        await AddressService.deleteAddress(user.address,trx)
+      }
+
+      await user.load('usersRoles')
+      if(user.usersRoles){
+        await UserRoleService.deleteUserRoles(user.usersRoles,trx)
+      }
+
+      await user.load('usersJobs')
+      if(user.usersJobs){
+        await UserJobService.deleteUserJobs(user.usersJobs,trx)
+      }
+
+      await user.delete()
+
+      trx.commit()
+      return true
+    } catch (error) {
+
+      trx.rollback()
+      throw error
+
+    }
+  }
+
+  static async updateUser(input:userRelatives){
+
+    const trx = await db.transaction()
+
+    try {
+
+      const result = initUserRelatives()
+
+      const user2Change = await User.findOrFail(input.user?.id)
+
+      if(input.address){
+        result.address = await AddressService.updateAddress(input.address,trx)
+      }else{
+        await user2Change.load('address')
+        const address = user2Change.address
+        await AddressService.deleteAddress(address,trx)
+        result.address = null
+      }
+
+      //TODO ajustar o validator de update user
+      const updateUserPayload = await UpdateUserValidator.validate(input.user)
+
+      if (result.address) {
+        updateUserPayload.addressId = result.address.id
+      } else {
+        updateUserPayload.addressId = null
+      }
+
+      user2Change.merge(updateUserPayload)
+      await user2Change.useTransaction(trx).save()
+      result.user = user2Change
+
+    } catch (error) {
+      throw error
+    }
+
   }
 
   static async getUserRoles(user:User){
@@ -65,4 +163,8 @@ export class UserService {
 
     return roles
   }
+
+
 }
+
+

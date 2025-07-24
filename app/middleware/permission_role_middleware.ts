@@ -12,16 +12,12 @@ export default class PermissionRoleMiddleware {
       const rolesNames = roles.map((role)=>{return role.name})
 
       if(permissionRoleList.some((allowedRole)=> rolesNames.includes(allowedRole))){
-
         const output = await next()
         return output
-
       }else{
-
         throw new Exception('User is not in the role that can access it',
           {code: 'Unauthorized',
           status:401})
-
       }
     } catch (error) {
 

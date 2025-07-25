@@ -3,7 +3,7 @@ import { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import { CreateAddressValidator } from '#validators/address'
 
 export class AddressService {
-  static async createAddress(address: Address, trx: TransactionClientContract) {
+  static async createAddress(address: any, trx: TransactionClientContract) {
     try {
       const addressPayload = await CreateAddressValidator.validate(address)
       const addressR = new Address()
@@ -16,18 +16,17 @@ export class AddressService {
     }
   }
 
-  static async deleteAddress(id: number, trx: TransactionClientContract) {
+  static async deleteAddress(address: Address, trx: TransactionClientContract) {
     try {
-      const address = await Address.find(id)
-      address?.useTransaction(trx)
-      address?.delete()
+      address.useTransaction(trx)
+      address.delete()
       return true
     } catch (error) {
       throw error
     }
   }
 
-  static async updateAddress(address: Address, trx: TransactionClientContract) {
+  static async updateAddress(address: any, trx: TransactionClientContract) {
     try {
       const addressPayload = await CreateAddressValidator.validate(address)
       const currentAddress = await Address.findOrFail(address.id)

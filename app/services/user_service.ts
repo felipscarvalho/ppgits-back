@@ -1,36 +1,34 @@
 import User from '#models/user'
 import Role from '#models/role'
-import { initUserRelatives, userRelatives } from './usefultype_service.js'
 import { AddressService } from './address_service.js'
 import db from '@adonisjs/lucid/services/db'
 import { CreateUserValidator, UpdateUserValidator } from '#validators/user'
 import { DateTime } from 'luxon'
 import { UserRoleService } from './user_role_service.js'
 import { UserJobService } from './user_job_service.js'
-import Address from '#models/address'
+import { IrawUserRelatives, initUserRelatives } from '../types/usefultype_service.js'
 
 export class UserService {
   // Your code here
-  static async createUser(input: userRelatives) {
+  static async createUser(input: IrawUserRelatives) {
     const trx = await db.transaction()
     try {
       const result = initUserRelatives()
+
+      const rawUserPayload = await CreateUserValidator.validate(input.user)
+      const userPayload = {
+        ...rawUserPayload,
+        dob: DateTime.fromJSDate(rawUserPayload.dob),
+      }
 
       if (input.address) {
         result.address = await AddressService.createAddress(input.address, trx)
       }
 
       if (result.address) {
-        input!.user!.addressId = result.address.id
-      } else {
-        input!.user!.addressId = null
+        userPayload.addressId = result.address.id
       }
 
-      const rawPayload = await CreateUserValidator.validate(input.user)
-      const userPayload = {
-        ...rawPayload,
-        dob: DateTime.fromJSDate(rawPayload.dob), // agora é DateTime
-      }
       const userR = new User()
       //TODO sove this problem with types
       userR.fill(userPayload)
@@ -83,8 +81,9 @@ export class UserService {
       const user = await User.findOrFail(id)
       user.useTransaction(trx)
 
+      await user.load('address')
       if (user.addressId) {
-        await AddressService.deleteAddress(user.addressId, trx)
+        await AddressService.deleteAddress(user.address, trx)
       }
 
       await user.load('usersRoles')
@@ -107,7 +106,7 @@ export class UserService {
     }
   }
 
-  static async updateUser(input: userRelatives) {
+  static async updateUser(input: IrawUserRelatives) {
     const trx = await db.transaction()
 
     try {
@@ -122,7 +121,8 @@ export class UserService {
           result.address = await AddressService.updateAddress(input.address, trx)
           userPayload.addressId = result.address.id
         } else {
-          await AddressService.deleteAddress(currentUser.addressId, trx)
+          await currentUser.load('address')
+          await AddressService.deleteAddress(currentUser.address, trx)
           userPayload.addressId = null
         }
       } else {
@@ -131,7 +131,12 @@ export class UserService {
           userPayload.addressId = result.address.id
         }
       }
-      //Lógica de update userRoles
+
+      await currentUser.load('usersRoles')
+      const currentUserRoles = currentUser.usersRoles
+      const currentUserRolesArr = currentUserRoles.map((currentUserRole) => {
+        return currentUserRole.userId
+      })
     } catch (error) {
       throw error
     }

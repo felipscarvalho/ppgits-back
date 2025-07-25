@@ -38,7 +38,6 @@ export default class UsersController {
         'userRoles',
         'userJobs',
       ])
-
       const result = await UserService.createUser({ address, user, userRoles, userJobs })
 
       return response.sendSuccess(result, request, 201)

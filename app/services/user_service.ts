@@ -1,23 +1,23 @@
-import User from "#models/user";
-import Role from "#models/role";
-import { initUserRelatives, userRelatives } from "./usefultype_service.js";
-import { AddressService } from "./address_service.js";
-import db from "@adonisjs/lucid/services/db";
-import { CreateUserValidator, UpdateUserValidator } from "#validators/user";
-import { DateTime } from "luxon";
-import { UserRoleService } from "./user_role_service.js";
-import { UserJobService } from "./user_job_service.js";
+import User from '#models/user'
+import Role from '#models/role'
+import { initUserRelatives, userRelatives } from './usefultype_service.js'
+import { AddressService } from './address_service.js'
+import db from '@adonisjs/lucid/services/db'
+import { CreateUserValidator, UpdateUserValidator } from '#validators/user'
+import { DateTime } from 'luxon'
+import { UserRoleService } from './user_role_service.js'
+import { UserJobService } from './user_job_service.js'
+import Address from '#models/address'
 
 export class UserService {
   // Your code here
-  static async createUser(input:userRelatives){
+  static async createUser(input: userRelatives) {
     const trx = await db.transaction()
     try {
-
       const result = initUserRelatives()
 
-      if(input.address){
-        result.address = await AddressService.createAddress(input.address,trx)
+      if (input.address) {
+        result.address = await AddressService.createAddress(input.address, trx)
       }
 
       if (result.address) {
@@ -38,12 +38,12 @@ export class UserService {
       await userR.save()
       result.user = userR
 
-      if(input.userRoles){
-        result.userRoles = await UserRoleService.CreateUserRole(input.userRoles,userR,trx)
+      if (input.userRoles) {
+        result.userRoles = await UserRoleService.CreateUserRole(input.userRoles, userR, trx)
       }
 
-      if(input.userJobs){
-        result.userJobs = await UserJobService.CreateUserJob(input.userJobs,userR,trx)
+      if (input.userJobs) {
+        result.userJobs = await UserJobService.CreateUserJob(input.userJobs, userR, trx)
       }
       await trx.commit()
       return result
@@ -53,9 +53,8 @@ export class UserService {
     }
   }
 
-  static async readUser(id:number){
+  static async readUser(id: number) {
     try {
-
       const result = initUserRelatives()
       const user = await User.findOrFail(id)
       result.user = user
@@ -73,31 +72,29 @@ export class UserService {
       result.userJobs = userJobs
 
       return result
-
     } catch (error) {
       throw error
     }
   }
 
-  static async deleteUser(id:number){
+  static async deleteUser(id: number) {
     const trx = await db.transaction()
     try {
       const user = await User.findOrFail(id)
       user.useTransaction(trx)
 
-      await user.load('address')
-      if(user.address){
-        await AddressService.deleteAddress(user.address,trx)
+      if (user.addressId) {
+        await AddressService.deleteAddress(user.addressId, trx)
       }
 
       await user.load('usersRoles')
-      if(user.usersRoles){
-        await UserRoleService.deleteUserRoles(user.usersRoles,trx)
+      if (user.usersRoles) {
+        await UserRoleService.deleteUserRoles(user.usersRoles, trx)
       }
 
       await user.load('usersJobs')
-      if(user.usersJobs){
-        await UserJobService.deleteUserJobs(user.usersJobs,trx)
+      if (user.usersJobs) {
+        await UserJobService.deleteUserJobs(user.usersJobs, trx)
       }
 
       await user.delete()
@@ -105,66 +102,51 @@ export class UserService {
       trx.commit()
       return true
     } catch (error) {
-
       trx.rollback()
       throw error
-
     }
   }
 
-  static async updateUser(input:userRelatives){
-
+  static async updateUser(input: userRelatives) {
     const trx = await db.transaction()
 
     try {
-
       const result = initUserRelatives()
 
-      const user2Change = await User.findOrFail(input.user?.id)
+      const userPayload = await UpdateUserValidator.validate(input.user)
+      const currentUser = await User.findOrFail(userPayload.id)
 
-      if(input.address){
-        result.address = await AddressService.updateAddress(input.address,trx)
-      }else{
-        await user2Change.load('address')
-        const address = user2Change.address
-        await AddressService.deleteAddress(address,trx)
-        result.address = null
-      }
-
-      //TODO ajustar o validator de update user
-      const updateUserPayload = await UpdateUserValidator.validate(input.user)
-
-      if (result.address) {
-        updateUserPayload.addressId = result.address.id
+      if (currentUser.addressId) {
+        if (input.address) {
+          input.address.id = currentUser.addressId
+          result.address = await AddressService.updateAddress(input.address, trx)
+          userPayload.addressId = result.address.id
+        } else {
+          await AddressService.deleteAddress(currentUser.addressId, trx)
+          userPayload.addressId = null
+        }
       } else {
-        updateUserPayload.addressId = null
+        if (input.address) {
+          result.address = await AddressService.createAddress(input.address, trx)
+          userPayload.addressId = result.address.id
+        }
       }
-
-      user2Change.merge(updateUserPayload)
-      await user2Change.useTransaction(trx).save()
-      result.user = user2Change
-
+      //Lógica de update userRoles
     } catch (error) {
       throw error
     }
-
   }
 
-  static async getUserRoles(user:User){
-
+  static async getUserRoles(user: User) {
     await user.load('usersRoles')
     const userRoles = user.usersRoles
-    const roles:Role[] = []
+    const roles: Role[] = []
 
-      for(const userRole of userRoles){
-        await userRole.load('role')
-        roles.push(userRole.role)
-      }
+    for (const userRole of userRoles) {
+      await userRole.load('role')
+      roles.push(userRole.role)
+    }
 
     return roles
   }
-
-
 }
-
-

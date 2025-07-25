@@ -1,9 +1,9 @@
-import Address from "#models/address";
-import { TransactionClientContract} from "@adonisjs/lucid/types/database";
-import { CreateAddressValidator } from "#validators/address";
+import Address from '#models/address'
+import { TransactionClientContract } from '@adonisjs/lucid/types/database'
+import { CreateAddressValidator } from '#validators/address'
 
 export class AddressService {
-  static async createAddress(address:Address,trx:TransactionClientContract){
+  static async createAddress(address: Address, trx: TransactionClientContract) {
     try {
       const addressPayload = await CreateAddressValidator.validate(address)
       const addressR = new Address()
@@ -16,38 +16,27 @@ export class AddressService {
     }
   }
 
-  static async deleteAddress(address:Address,trx:TransactionClientContract){
+  static async deleteAddress(id: number, trx: TransactionClientContract) {
     try {
-      address.useTransaction(trx)
-      address.delete()
+      const address = await Address.find(id)
+      address?.useTransaction(trx)
+      address?.delete()
       return true
     } catch (error) {
       throw error
     }
   }
 
-  static async updateAddress(address:Address,trx:TransactionClientContract){
+  static async updateAddress(address: Address, trx: TransactionClientContract) {
     try {
       const addressPayload = await CreateAddressValidator.validate(address)
-
-      if(address.id){
-        const addressToChange = await Address.findOrFail(address.id)
-        addressToChange.merge(addressPayload)
-        await addressToChange.useTransaction(trx).save()
-
-        return addressToChange
-      }else{
-        const newAddress = new Address()
-        newAddress.fill(addressPayload)
-        await newAddress.useTransaction(trx).save()
-        return newAddress
-      }
-
-
-
+      const currentAddress = await Address.findOrFail(address.id)
+      currentAddress.merge(addressPayload)
+      currentAddress.useTransaction(trx)
+      await currentAddress.save()
+      return currentAddress
     } catch (error) {
       throw error
     }
   }
-
 }

@@ -42,4 +42,51 @@ export class UserJobService {
       throw error
     }
   }
+
+  static async updateUserJobs(inputUserJobs: number[], user: User, trx: TransactionClientContract) {
+    try {
+      const userJobsPayload = await CreateUserJobValidator.validate(inputUserJobs)
+
+      const currentUserJobsDeleted = await UsersJob.onlyTrashed().where('userId', user.id)
+      const currentUserJobs = await UsersJob.findManyBy('userId', user.id)
+
+      const alreadyInside = []
+      const alreadyInsideOBJ: UsersJob[] = []
+      //Para os não deletados:
+      for (const currentUserJob of currentUserJobs) {
+        if (!userJobsPayload.includes(currentUserJob.jobId)) {
+          //currentUserJob não está no recebido
+          currentUserJob.useTransaction(trx)
+          await currentUserJob.delete()
+        } else {
+          alreadyInside.push(currentUserJob.jobId)
+          alreadyInsideOBJ.push(currentUserJob)
+        }
+      }
+
+      for (const currentUserJobDeleted of currentUserJobsDeleted) {
+        if (userJobsPayload.includes(currentUserJobDeleted.jobId)) {
+          currentUserJobDeleted.useTransaction(trx)
+          await currentUserJobDeleted.restore()
+          alreadyInside.push(currentUserJobDeleted.jobId)
+          alreadyInsideOBJ.push(currentUserJobDeleted)
+        }
+      }
+
+      for (const userJobPayload of userJobsPayload) {
+        if (!alreadyInside.includes(userJobPayload)) {
+          const newUserJob = new UsersJob()
+          newUserJob.jobId = userJobPayload
+          newUserJob.userId = user.id
+          newUserJob.useTransaction(trx)
+          await newUserJob.save()
+          alreadyInsideOBJ.push(newUserJob)
+        }
+      }
+
+      return alreadyInsideOBJ
+    } catch (error) {
+      throw error
+    }
+  }
 }

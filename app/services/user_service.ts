@@ -132,14 +132,30 @@ export class UserService {
           userPayload.addressId = result.address.id
         }
       }
+
       if (input.userRoles) {
-        await UserRoleService.up
+        result.userRoles = await UserRoleService.updateUserRoles(input.userRoles, currentUser, trx)
       } else {
         await currentUser.load('usersRoles')
         const currentUserRoles = currentUser.usersRoles
         await UserRoleService.deleteUserRoles(currentUserRoles, trx)
       }
+      if (input.userJobs) {
+        result.userJobs = await UserJobService.updateUserJobs(input.userJobs, currentUser, trx)
+      } else {
+        await currentUser.load('usersJobs')
+        const currentUserJobs = currentUser.usersJobs
+        await UserJobService.deleteUserJobs(currentUserJobs, trx)
+      }
+
+      currentUser.merge(userPayload)
+      currentUser.useTransaction(trx)
+      currentUser.save()
+
+      await trx.commit()
+      return result
     } catch (error) {
+      await trx.rollback()
       throw error
     }
   }

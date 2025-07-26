@@ -47,14 +47,7 @@ export default class UsersController {
   }
 
   async update({ request, response }: HttpContext) {
-    const trx = await db.transaction()
     try {
-      const result: {
-        address: Address | null
-        user: User | null
-        userRoles: UsersRole[] | null
-        userJobs: UsersJob[] | null
-      } = { address: null, user: null, userRoles: [], userJobs: [] }
       const { address, user, userRoles, userJobs } = request.only([
         'address',
         'user',
@@ -62,142 +55,10 @@ export default class UsersController {
         'userJobs',
       ])
 
-      if (address) {
-        const addressPayload = await CreateAddressValidator.validate(address)
-        if (user.addressId) {
-          const addressChange = await Address.findOrFail(user.addressId)
-          addressChange.merge(addressPayload)
-          addressChange.useTransaction(trx)
-          await addressChange.save()
-          result.address = addressChange
-        } else {
-          const addressR = new Address()
-          addressR.fill(addressPayload)
-          addressR.useTransaction(trx)
-          await addressR.save()
-          result.address = addressR
-        }
-      }
+      const result = await UserService.updateUser({ address, user, userRoles, userJobs })
 
-      const rawUpdate = await UpdateUserValidator.validate(user)
-      if (result.address) {
-        user.addressId = result.address.id
-      } else {
-        user.addressId = null
-      }
-      const userChagend = await User.findOrFail(user.id)
-      const updatePayload = {
-        ...rawUpdate,
-        dob: DateTime.fromJSDate(rawUpdate.dob),
-      }
-      userChagend.merge(updatePayload)
-      userChagend.useTransaction(trx)
-      await userChagend.save()
-      result.user = userChagend
-
-      // Atualizando os userRoles com soft delete para relações removidas
-      const currentRoles = await UsersRole.query().where('user_id', user.id).whereNull('deletedAt')
-      const currentDeletedRoles = await UsersRole.query()
-        .where('user_id', user.id)
-        .whereNotNull('deletedAt')
-      if (userRoles) {
-        if (findDuplicated(userRoles)) {
-          throw new Error('Erro duplicated value for role')
-        }
-        const userRolesPayload = await CreateUserRoleValidator.validate(userRoles)
-        //Deletando os que estão ativos
-        const exist = []
-        for (const currentRole of currentRoles) {
-          if (!userRolesPayload.includes(currentRole.roleId)) {
-            currentRole.deletedAt = DateTime.local()
-            currentRole.useTransaction(trx)
-            await currentRole.save()
-          } else {
-            //index UserRolesPayload and currentRole
-            exist.push(currentRole.roleId)
-          }
-        }
-        //Incluindo os deletados do BD
-        for (const currentDeletedRole of currentDeletedRoles) {
-          if (userRolesPayload.includes(currentDeletedRole.roleId)) {
-            currentDeletedRole.deletedAt = null
-            currentDeletedRole.useTransaction(trx)
-            await currentDeletedRole.save()
-            //index UserRolesPayload and currentDeletedRoles
-            exist.push(currentDeletedRole.roleId)
-          }
-        }
-        //Incluindo novos registros
-        for (const newElement of userRolesPayload) {
-          if (!exist.includes(newElement)) {
-            const userRole = new UsersRole()
-            userRole.userId = user.id
-            userRole.roleId = newElement
-            userRole.useTransaction(trx)
-            await userRole.save()
-          }
-        }
-      } else {
-        for (const currentRole of currentRoles) {
-          currentRole.deletedAt = DateTime.local()
-          currentRole.useTransaction(trx)
-          await currentRole.save()
-        }
-      }
-
-      // Atualizando os userJobs com soft delete para relações removidas
-      const currentJobs = await UsersJob.query().where('userId', user.id).whereNull('deletedAt') // Busca os jobs atuais
-      const currentDeletedJobs = await UsersJob.query()
-        .where('user_id', user.id)
-        .whereNotNull('deletedAt')
-      if (userJobs) {
-        if (findDuplicated(userJobs)) {
-          throw new Error('Erro duplicated value for jobs')
-        }
-        const userJobsPayload = await CreateUserJobValidator.validate(userJobs)
-        const exist = []
-        for (const currentJob of currentJobs) {
-          if (!userJobsPayload.includes(currentJob.jobId)) {
-            currentJob.deletedAt = DateTime.local()
-            currentJob.useTransaction(trx)
-            await currentJob.save()
-          } else {
-            exist.push(currentJob.jobId)
-          }
-        }
-
-        for (const currentJob of currentDeletedJobs) {
-          if (userJobsPayload.includes(currentJob.jobId)) {
-            currentJob.deletedAt = null
-            currentJob.useTransaction(trx)
-            await currentJob.save()
-            exist.push(currentJob.jobId)
-          }
-        }
-
-        for (const newElement of userJobsPayload) {
-          if (!exist.includes(newElement)) {
-            const userJob = new UsersJob()
-            userJob.userId = user.id
-            userJob.jobId = newElement
-            userJob.useTransaction(trx)
-            await userJob.save()
-          }
-        }
-      } else {
-        for (const currentJob of currentJobs) {
-          currentJob.deletedAt = DateTime.local()
-          currentJob.useTransaction(trx)
-          await currentJob.save()
-        }
-      }
-
-      await trx.commit()
-      result.userRoles = await UsersRole.query().where('user_id', user.id).whereNull('deleted_at')
-      result.userJobs = await UsersJob.query().where('user_id', user.id).whereNull('deletedAt')
       response.sendSuccess(result, request, 200)
     } catch (error) {
-      await trx.rollback()
       throw error
     }
   }

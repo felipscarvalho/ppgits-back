@@ -1,23 +1,22 @@
-
 import { DateTime } from 'luxon'
 import { BaseModel, belongsTo, column, hasMany } from '@adonisjs/lucid/orm'
-import type { BelongsTo, HasMany} from '@adonisjs/lucid/types/relations'
+import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 
 import Module from '#models/module'
 import RoleMenu from './role_menu.js'
 import { compose } from '@adonisjs/core/helpers'
 import { SoftDeletes } from 'adonis-lucid-soft-deletes'
 
-export default class Menu extends compose(BaseModel,SoftDeletes) {
+export default class Menu extends compose(BaseModel, SoftDeletes) {
   static table = 'base.menus'
 
   @column({ isPrimary: true })
   declare id: number
 
-  @column({ columnName: 'system_id' })
-  declare systemId: number
+  @column()
+  declare moduleId: number
 
-  @column({ columnName: 'parent_menu_id' })
+  @column()
   declare parentMenuId: number
 
   @column()
@@ -41,14 +40,11 @@ export default class Menu extends compose(BaseModel,SoftDeletes) {
   @column({ columnName: 'is_hidden' })
   declare isHidden: boolean
 
-  @belongsTo(() => Module, {
-    foreignKey: 'system_id',
-  })
+  @belongsTo(() => Module)
   declare module: BelongsTo<typeof Module>
 
-  @hasMany(()=>RoleMenu)
+  @hasMany(() => RoleMenu)
   declare roleMenus: HasMany<typeof RoleMenu>
-
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -59,4 +55,3 @@ export default class Menu extends compose(BaseModel,SoftDeletes) {
   @column.dateTime()
   declare deletedAt: DateTime
 }
-

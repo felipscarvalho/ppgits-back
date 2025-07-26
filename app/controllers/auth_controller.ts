@@ -1,11 +1,11 @@
 import User from '#models/user'
-import { loginValidator } from '#validators/auth'
+import { LoginValidator } from '#validators/auth'
 import type { HttpContext } from '@adonisjs/core/http'
 
 export default class AuthController {
   async login({ request, response }: HttpContext) {
     try {
-      const { email, password } = await request.validateUsing(loginValidator)
+      const { email, password } = await request.validateUsing(LoginValidator)
       const user = await User.verifyCredentials(email, password)
       if (user) {
         const accessToken = await User.accessTokens.create(user)

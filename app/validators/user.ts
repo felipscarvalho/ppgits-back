@@ -26,7 +26,8 @@ export const CreateUserValidator = vine.compile(
           .where('internal_code', value)
           .first()
         return !match
-      }).nullable(),
+      })
+      .nullable(),
     gender: vine.string().trim().nullable(),
     dob: vine.date(),
     status: vine.boolean(),
@@ -68,18 +69,19 @@ export const CreateUserValidator = vine.compile(
     maritalStatus: vine.string().trim(), // camelCase
     moduleId: vine.number(), // camelCase
     employerId: vine.number(), // camelCase
-    registrationType: vine
+    registrationType: vine.string().trim().nullable(),
+    registrationValue: vine
       .string()
       .trim()
-      .nullable(),
-    registrationValue: vine
-        .string()
-        .trim()
-        .unique(async (db, value) => {
-          const match = await db.query().select('*').from('base.users').where('registration_value', value).first()
-          return !match
-        }),
-
+      .unique(async (db, value) => {
+        const match = await db
+          .query()
+          .select('*')
+          .from('base.users')
+          .where('registration_value', value)
+          .first()
+        return !match
+      }),
   })
 )
 
@@ -103,14 +105,14 @@ export const UpdateUserValidator = vine.compile(
       }),
     password: vine.string().trim().optional(),
     phone: vine.string().maxLength(13).nullable(),
-    registration: vine
+    internalCode: vine
       .string()
       .trim()
       .unique(async (db, value, ctx) => {
         const match = await db
           .query()
           .from('base.users')
-          .where('registration', value)
+          .where('internal_code', value)
           .whereNot('id', ctx.data.id)
           .first()
         return !match
@@ -171,6 +173,19 @@ export const UpdateUserValidator = vine.compile(
     maritalStatus: vine.string().trim(), // camelCase
     moduleId: vine.number(), // camelCase
     employerId: vine.number(), // camelCase
+    registrationType: vine.string().trim().nullable(),
+    registrationValue: vine
+      .string()
+      .trim()
+      .unique(async (db, value, ctx) => {
+        const match = await db
+          .query()
+          .from('base.users')
+          .where('registration_value', value)
+          .whereNot('id', ctx.data.id)
+          .first()
+        return !match
+      }),
 
     // Campo obrigatório para exclusão do próprio usuário na verificação de unicidade
     id: vine.number(),

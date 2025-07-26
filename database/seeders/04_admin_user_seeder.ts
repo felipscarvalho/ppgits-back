@@ -32,7 +32,7 @@ export default class AdminUserSeeder {
       email: 'admin@example.com',
       password: 'adminpassword', // Senha criptografada
       phone: '123456789',
-      internalCode: "xxxxxx",
+      internalCode: 'xxxxxx',
       gender: 'Masculino',
       dob: DateTime.now(), // Data de nascimento, substitua conforme necessário
       status: true,
@@ -45,8 +45,8 @@ export default class AdminUserSeeder {
       maritalStatus: 'Solteiro',
       moduleId: 1, // Use o ID de um módulo válido no seu banco de dados
       employerId: employer.id, // Use o ID de um empregador válido no seu banco de dados
-      registration_type: "seila",
-      registration_value: "xxxx",
+      registrationType: 'seila',
+      registrationValue: 'xxxx',
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
       deletedAt: DateTime.now(),

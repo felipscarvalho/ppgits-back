@@ -1,7 +1,7 @@
 import vine from '@vinejs/vine'
 
 //validate the login
-export const loginValidator = vine.compile(
+export const LoginValidator = vine.compile(
   vine.object({
     email: vine.string().email().normalizeEmail().trim(),
     password: vine.string().trim(),

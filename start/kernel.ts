@@ -41,7 +41,7 @@ router.use([() => import('@adonisjs/core/bodyparser_middleware'),
  * the routes or the routes group.
  */
 export const middleware = router.named({
-  permissionGroup: () => import('#middleware/permission_group_middleware'),
+  permissionRole: () => import('#middleware/permission_role_middleware'),
   auth: () => import('#middleware/auth_middleware'),
 
 })

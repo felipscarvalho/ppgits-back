@@ -6,17 +6,18 @@ import Menu from './menu.js'
 import { SoftDeletes } from 'adonis-lucid-soft-deletes'
 import { compose } from '@adonisjs/core/helpers'
 
-export default class RoleMenu extends compose(BaseModel,SoftDeletes) {
+export default class RoleMenu extends compose(BaseModel, SoftDeletes) {
+  static table = 'base.role_menus'
   @column({ isPrimary: true })
   declare roleId: number
 
   @column({ isPrimary: true })
   declare menuId: number
 
-  @belongsTo(()=>Role)
+  @belongsTo(() => Role)
   declare role: BelongsTo<typeof Role>
 
-  @belongsTo(()=>Menu)
+  @belongsTo(() => Menu)
   declare menu: BelongsTo<typeof Menu>
 
   @column.dateTime({ autoCreate: true })

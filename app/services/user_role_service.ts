@@ -3,6 +3,7 @@ import { UsefulFunctionService } from './useful_function_service.js'
 import { CreateUserRoleValidator } from '#validators/user_role'
 import User from '#models/user'
 import { TransactionClientContract } from '@adonisjs/lucid/types/database'
+import { CreateUserValidator } from '#validators/user'
 
 export class UserRoleService {
   static async CreateUserRole(userRoles: number[], user: User, trx: TransactionClientContract) {
@@ -38,5 +39,15 @@ export class UserRoleService {
     } catch (error) {
       throw error
     }
+  }
+
+  static async updateUserRoles(
+    inputUserRoles: number[],
+    user: User,
+    trx: TransactionClientContract
+  ) {
+    const userRolesPayload = await CreateUserValidator.validate(inputUserRoles)
+    const currentUserRoles = await UsersRole.withTrashed().where('userId', user.id)
+    const newUserRoles = []
   }
 }

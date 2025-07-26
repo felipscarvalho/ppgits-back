@@ -7,6 +7,7 @@ import { DateTime } from 'luxon'
 import { UserRoleService } from './user_role_service.js'
 import { UserJobService } from './user_job_service.js'
 import { IrawUserRelatives, initUserRelatives } from '../types/usefultype_service.js'
+import UsersRole from '#models/users_role'
 
 export class UserService {
   // Your code here
@@ -131,12 +132,13 @@ export class UserService {
           userPayload.addressId = result.address.id
         }
       }
-
-      await currentUser.load('usersRoles')
-      const currentUserRoles = currentUser.usersRoles
-      const currentUserRolesArr = currentUserRoles.map((currentUserRole) => {
-        return currentUserRole.userId
-      })
+      if (input.userRoles) {
+        await UserRoleService.up
+      } else {
+        await currentUser.load('usersRoles')
+        const currentUserRoles = currentUser.usersRoles
+        await UserRoleService.deleteUserRoles(currentUserRoles, trx)
+      }
     } catch (error) {
       throw error
     }

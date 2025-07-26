@@ -7,14 +7,7 @@ import { test } from '@japa/runner'
 
 test.group('Login', () => {
   test('example test', async ({ assert, client }) => {
-    const currentUser = await User.findOrFail(4)
-    console.log(currentUser.id)
-    await currentUser.load('usersRoles')
-    const currentUserRoles = currentUser.usersRoles
-    console.log(currentUserRoles)
-    const currentUserRolesArr = currentUserRoles.map((currentUserRole) => {
-      return currentUserRole.roleId
-    })
-    console.log(currentUserRolesArr)
+    const user = await UsersRole.withTrashed().where('userId', 1)
+    console.log(user)
   })
 })

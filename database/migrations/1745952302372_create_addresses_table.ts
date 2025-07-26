@@ -1,4 +1,3 @@
-
 import { BaseSchema } from '@adonisjs/lucid/schema'
 
 export default class extends BaseSchema {
@@ -13,7 +12,7 @@ export default class extends BaseSchema {
       table.string('state').notNullable()
       table.string('neighborhood').nullable()
       table.string('complement').nullable()
-      table.string('postal_code',8).nullable()
+      table.string('postal_code', 8).nullable()
       table.integer('number').nullable()
 
       table.timestamp('created_at').notNullable()
@@ -26,4 +25,3 @@ export default class extends BaseSchema {
     this.schema.withSchema(this.schemaName).dropTable(this.tableName)
   }
 }
-

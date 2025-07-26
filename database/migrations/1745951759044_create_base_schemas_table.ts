@@ -1,4 +1,3 @@
-
 import { BaseSchema } from '@adonisjs/lucid/schema'
 
 export default class extends BaseSchema {
@@ -12,4 +11,3 @@ export default class extends BaseSchema {
     this.schema.dropSchema(this.schemaName)
   }
 }
-

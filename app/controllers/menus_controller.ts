@@ -1,6 +1,7 @@
 import { HttpContext } from '@adonisjs/core/http'
 
-import GroupsMenu from '#models/groups_menu'
+import { UserService } from '#services/user_service'
+import Menu from '#models/menu'
 
 /*
   A user has many users_roles
@@ -11,44 +12,24 @@ import GroupsMenu from '#models/groups_menu'
 
 export default class MenusController {
   // Method to list menus available to the authenticated user based on their group memberships
-  async index({ response, auth }: HttpContext) {
+  async index({ response, auth, request }: HttpContext) {
     // Get the currently authenticated user or throw an error if none
-    const user = await auth.getUserOrFail()
+    const user = auth.getUserOrFail()
     // Load all user roles associated with the user
-    await user.load('usersRoles')
+    // const menus = new Set<typeof Menu>()
+    const menus: Menu[] = []
 
-    // Array to hold the unique GroupsMenu instances
-    const groupsMenu: GroupsMenu[] = []
-
-    // Iterate over each role assigned to the user
-    for (const userRole of user.usersRoles) {
-      // Load the role details for the userRole
-      await userRole.load('role')
-      // Load the groups_roles associated with this role
-      await userRole.role.load('groupsRoles')
-
-      // Iterate over each groupRole associated with the role
-      for (const groupRole of userRole.role.groupsRoles) {
-        // Load the group details for this groupRole
-        await groupRole.load('group')
-        // Load all groups_menus associated with this group
-        await groupRole.group.load('groupsMenus')
-
-        // Iterate over each groups_menu of the group
-        for (const groupMenu of groupRole.group.groupsMenus) {
-          // Load the menu related to this groups_menu
-          await groupMenu.load('menu')
-
-          // Check if this menu is already in the groupsMenu array (avoid duplicates)
-          const menusExists = groupsMenu.some((m) => m.menuId === groupMenu.menuId)
-          if (!menusExists) {
-            // If not yet included, add it to the groupsMenu array
-            groupsMenu.push(groupMenu)
-          }
+    const userRoles = await UserService.getUserRoles(user)
+    for (const userRole of userRoles) {
+      await userRole.load('roleMenus')
+      for (const roleMenu of userRole.roleMenus) {
+        await roleMenu.load('menu')
+        if (!menus.includes(roleMenu.menu)) {
+          menus.push(roleMenu.menu)
         }
       }
     }
-    // Return the collected groupsMenu array as JSON response
-    response.json(groupsMenu)
+
+    response.sendSuccess(menus, request, 200)
   }
 }

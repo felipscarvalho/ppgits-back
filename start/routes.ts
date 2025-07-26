@@ -7,11 +7,11 @@
 |
 */
 
-import AuthController from '#controllers/auth_controller'
+const AuthController = () => import('#controllers/auth_controller')
 import router from '@adonisjs/core/services/router'
 import { middleware } from './kernel.js'
-import MenusController from '#controllers/menus_controller'
-import UsersController from '#controllers/users_controller'
+const MenusController = () => import('#controllers/menus_controller')
+const UsersController = () => import('#controllers/users_controller')
 
 // router.get('/', (ctx) => {
 //   console.log(ctx.inspect())

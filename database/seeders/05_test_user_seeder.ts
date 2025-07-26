@@ -27,7 +27,16 @@ export default class extends BaseSeeder {
       },
     ])
 
-    const employer = await Employer.first()
+    let employerx = await Employer.first()
+    if (!employerx) {
+      employerx = await Employer.create({
+        addressId: address[0].id,
+        companyName: 'Agitte',
+        cnpj: '00000000000000',
+        cnes: '0000000',
+        cnae: '0000-0/00',
+      })
+    }
 
     // Cria um novo usuário admin
     const user = await User.create({
@@ -47,12 +56,12 @@ export default class extends BaseSeeder {
       ctps: '1234527890',
       maritalStatus: 'Solteiro',
       moduleId: 1, // Use o ID de um módulo válido no seu banco de dados
-      employerId: employer.id, // Use o ID de um empregador válido no seu banco de dados
+      employerId: employerx.id, // Use o ID de um empregador válido no seu banco de dados
       registrationType: 'seila',
       registrationValue: 'x2xx',
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
-      deletedAt: undefined,
+      deletedAt: DateTime.now(),
     })
 
     await User.accessTokens.create(user) // Write your database queries inside the run method
@@ -74,7 +83,7 @@ export default class extends BaseSeeder {
       ctps: '1237527890',
       maritalStatus: 'Solteiro',
       moduleId: 1, // Use o ID de um módulo válido no seu banco de dados
-      employerId: employer.id, // Use o ID de um empregador válido no seu banco de dados
+      employerId: employerx.id, // Use o ID de um empregador válido no seu banco de dados
       registrationType: 'seila',
       registrationValue: 'x27x',
       createdAt: DateTime.now(),

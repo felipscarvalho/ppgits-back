@@ -7,16 +7,17 @@
 |
 */
 
-import AuthController from '#controllers/auth_controller'
+const AuthController = () => import('#controllers/auth_controller')
 import router from '@adonisjs/core/services/router'
 import { middleware } from './kernel.js'
-import MenusController from '#controllers/menus_controller'
-import UsersController from '#controllers/users_controller'
+const MenusController = () => import('#controllers/menus_controller')
+const UsersController = () => import('#controllers/users_controller')
 
 // router.get('/', (ctx) => {
 //   console.log(ctx.inspect())
 //   return ctx
 // })
+router.get('/users', [UsersController, 'index']).use([middleware.auth()])
 router.delete('/delete/:id', [UsersController, 'delete'])
 router.get('/read/:id', [UsersController, 'read'])
 
@@ -28,10 +29,7 @@ router.post('/login', [AuthController, 'login']).as('auth.login')
 //rout to login
 router.delete('/logout', [AuthController, 'logout']).as('auth.logout').use([middleware.auth()])
 // route that only returns the logged in user, this route was use to test the permissionGroup
-router
-  .get('/me', [AuthController, 'me'])
-  .as('auth.me')
-  .use([middleware.auth(), middleware.permissionRole(['test_role'])])
+router.get('/me', [AuthController, 'me']).as('auth.me').use([middleware.auth()])
 
 //router that only returns menus for the especifics users
 router.get('/menus', [MenusController, 'index']).use(middleware.auth())

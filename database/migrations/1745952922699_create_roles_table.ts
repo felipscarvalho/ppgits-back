@@ -11,7 +11,6 @@ export default class extends BaseSchema {
       table.string('name').notNullable()
       table.string('cbo').notNullable().unique()
 
-
       table.timestamp('created_at')
       table.timestamp('updated_at')
       table.timestamp('deleted_at').nullable()
@@ -22,4 +21,3 @@ export default class extends BaseSchema {
     this.schema.withSchema(this.schmeaName).dropTable(this.tableName)
   }
 }
-

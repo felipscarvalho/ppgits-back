@@ -6,36 +6,45 @@ import { DateTime } from 'luxon'
 
 export default class extends BaseSeeder {
   async run() {
-   const address = await Address.createMany([{
-      city: 'Aracaju',
-      state: 'Sergipe',
-      street: 'Rua Exemplo',
-      neighborhood: 'Bairro Exemplo',
-      complement: 'Predio',
-      postalCode: '49030355',
-      number: 10,
-    },
-    {
-      city: 'Aracaju',
-      state: 'Sergipe',
-      street: 'Rua Exemplo',
-      neighborhood: 'Bairro Exemplo',
-      complement: 'Predio',
-      postalCode: '49030355',
-      number: 10,
-    },
+    const address = await Address.createMany([
+      {
+        city: 'Aracaju',
+        state: 'Sergipe',
+        street: 'Rua Exemplo',
+        neighborhood: 'Bairro Exemplo',
+        complement: 'Predio',
+        postalCode: '49030355',
+        number: 10,
+      },
+      {
+        city: 'Aracaju',
+        state: 'Sergipe',
+        street: 'Rua Exemplo',
+        neighborhood: 'Bairro Exemplo',
+        complement: 'Predio',
+        postalCode: '49030355',
+        number: 10,
+      },
     ])
 
-    const employer = await Employer.first()
-
+    let employerx = await Employer.first()
+    if (!employerx) {
+      employerx = await Employer.create({
+        addressId: address[0].id,
+        companyName: 'Agitte',
+        cnpj: '00000000000000',
+        cnes: '0000000',
+        cnae: '0000-0/00',
+      })
+    }
 
     // Cria um novo usuário admin
     const user = await User.create({
       fullName: 'joesley da Silva',
       email: 'joesley@example.com',
-      password: 'joesley', // Senha criptografada
+      password: 'joesley1234', // Senha criptografada
       phone: '1234567a9',
-      internalCode: "aaaxxx",
+      internalCode: 'aaaxxx',
       gender: 'Masculino',
       dob: DateTime.now(), // Data de nascimento, substitua conforme necessário
       status: true,
@@ -47,22 +56,22 @@ export default class extends BaseSeeder {
       ctps: '1234527890',
       maritalStatus: 'Solteiro',
       moduleId: 1, // Use o ID de um módulo válido no seu banco de dados
-      employerId: employer.id, // Use o ID de um empregador válido no seu banco de dados
-      registrationType: "seila",
-      registrationValue: "x2xx",
+      employerId: employerx.id, // Use o ID de um empregador válido no seu banco de dados
+      registrationType: 'seila',
+      registrationValue: 'x2xx',
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
-      deletedAt: undefined,
+      deletedAt: DateTime.now(),
     })
 
-    await User.accessTokens.create(user)   // Write your database queries inside the run method
+    await User.accessTokens.create(user) // Write your database queries inside the run method
 
     const user2 = await User.create({
       fullName: 'lucas da Silva',
       email: 'lucas@example.com',
-      password: 'lucas', // Senha criptografada
+      password: 'lucas123456', // Senha criptografada
       phone: '1254567a9',
-      internalCode: "alaxxx",
+      internalCode: 'alaxxx',
       gender: 'Masculino',
       dob: DateTime.now(), // Data de nascimento, substitua conforme necessário
       status: true,
@@ -74,13 +83,13 @@ export default class extends BaseSeeder {
       ctps: '1237527890',
       maritalStatus: 'Solteiro',
       moduleId: 1, // Use o ID de um módulo válido no seu banco de dados
-      employerId: employer.id, // Use o ID de um empregador válido no seu banco de dados
-      registrationType: "seila",
-      registrationValue: "x27x",
+      employerId: employerx.id, // Use o ID de um empregador válido no seu banco de dados
+      registrationType: 'seila',
+      registrationValue: 'x27x',
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
       deletedAt: DateTime.now(),
     })
-    await User.accessTokens.create(user2)   // Write your database queries inside the run method
+    await User.accessTokens.create(user2) // Write your database queries inside the run method
   }
 }

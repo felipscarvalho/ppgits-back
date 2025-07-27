@@ -8,8 +8,22 @@ export default class extends BaseSchema {
     this.schema.withSchema(this.schemaName).createTable(this.tableName, (table) => {
       table.primary(['user_id', 'job_id'])
 
-      table.integer('user_id').unsigned().notNullable().references('id').inTable('base.users').onDelete('CASCADE').onUpdate('CASCADE')
-      table.integer('job_id').unsigned().notNullable().references('id').inTable('base.jobs').onDelete('CASCADE').onUpdate('CASCADE')
+      table
+        .integer('user_id')
+        .unsigned()
+        .notNullable()
+        .references('id')
+        .inTable('base.users')
+        .onDelete('CASCADE')
+        .onUpdate('CASCADE')
+      table
+        .integer('job_id')
+        .unsigned()
+        .notNullable()
+        .references('id')
+        .inTable('base.jobs')
+        .onDelete('CASCADE')
+        .onUpdate('CASCADE')
 
       table.timestamp('created_at')
       table.timestamp('updated_at')

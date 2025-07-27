@@ -8,7 +8,14 @@ export default class extends BaseSchema {
     this.schema.withSchema(this.schemaName).createTable(this.tableName, (table) => {
       table.increments('id')
 
-      table.integer('address_id').unsigned().notNullable().references('id').inTable('base.addresses').onDelete('CASCADE').onUpdate('CASCADE')
+      table
+        .integer('address_id')
+        .unsigned()
+        .notNullable()
+        .references('id')
+        .inTable('base.addresses')
+        .onDelete('CASCADE')
+        .onUpdate('CASCADE')
 
       table.string('company_name', 255).notNullable()
       table.string('cnpj', 30).notNullable()

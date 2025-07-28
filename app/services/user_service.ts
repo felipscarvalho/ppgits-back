@@ -156,36 +156,39 @@ export class UserService {
         employerId,
       })
       const currentUser = await User.findOrFail(userPayload.id, { client: trx })
+      // await currentUser.useTransaction(trx).merge(userPayload).save()
 
-      // Address handling
-      if (!currentUser.addressId && address) {
-        const createdAddress = await AddressService.create({ address }, trx)
-        await currentUser.useTransaction(trx).related('address').associate(createdAddress)
-      }
+      // // Address handling
+      // if (!currentUser.addressId && address) {
+      //   const createdAddress = await AddressService.create({ address }, trx)
+      //   await currentUser.useTransaction(trx).related('address').associate(createdAddress)
+      // }
 
-      if (currentUser.addressId && !address) {
-        await AddressService.delete({ id: currentUser.addressId }, trx)
-      }
-      const updatedAddress = await AddressService.update({ address }, trx)
+      // if (currentUser.addressId && !address) {
+      //   const deletedAddress = await AddressService.delete({ id: currentUser.addressId }, trx)
+      //   await currentUser.useTransaction(trx).related('address').dissociate(deletedAddress)
+      // }
+
+      // if (currentUser.addressId && address) {
+      //   await AddressService.update({ address: { ...address, id: currentUser.addressId } }, trx)
+      // }
+
       const updatedUserRoles = await UserRoleService.update(
         { userId: currentUser.id, roles: userRoles },
         trx
       )
 
-      if (input.userJobs) {
-        result.userJobs = await UserJobService.updateUserJobs(input.userJobs, currentUser, trx)
-      } else {
-        await currentUser.load('usersJobs')
-        const currentUserJobs = currentUser.usersJobs
-        await UserJobService.deleteUserJobs(currentUserJobs, trx)
-      }
-
-      await currentUser.useTransaction(trx).merge(userPayload).save()
+      const updatedUserJobs = await UserJobService.update(
+        { userId: currentUser.id, jobs: userJobs },
+        trx
+      )
 
       await trx.commit()
-      return result
+
+      return
     } catch (error) {
       await trx.rollback()
+
       throw error
     }
   }
@@ -198,7 +201,7 @@ export class UserService {
 
       await user.load('address')
       if (user.addressId) {
-        await AddressService.deleteAddress(user.address, trx)
+        await AddressService.delete({ id: user.addressId }, trx)
       }
 
       await user.load('usersRoles')

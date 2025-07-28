@@ -1,49 +1,17 @@
-import User from '#models/user'
 import UsersJob from '#models/users_job'
 import { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import { CreateUserJobValidator } from '#validators/user_job'
 
 export class UserJobService {
-  static async CreateUserJobs(userJobs: number[], user: User, trx: TransactionClientContract) {
-    const submitedJobs: UsersJob[] = []
+  static async update(
+    { userId, jobs }: { userId: number; jobs: number[] },
+    trx: TransactionClientContract
+  ) {
     try {
-      if (userJobs) {
-        const userJobsPayload = await CreateUserJobValidator.validate(userJobs)
-        for (const userJobPayload of userJobsPayload) {
-          const userJobsR = new UsersJob()
-          userJobsR.userId = user.id
-          userJobsR.jobId = userJobPayload
-          userJobsR.useTransaction(trx)
-          await userJobsR.save()
-          submitedJobs.push(userJobsR)
-        }
-      }
+      const userJobsPayload = await CreateUserJobValidator.validate(jobs)
 
-      return submitedJobs
-    } catch (error) {
-      throw error
-    }
-  }
-
-  static async deleteUserJobs(userJobs: UsersJob[], trx: TransactionClientContract) {
-    try {
-      for (const userJob of userJobs) {
-        userJob.useTransaction(trx)
-        userJob.delete()
-      }
-
-      return true
-    } catch (error) {
-      throw error
-    }
-  }
-
-  static async updateUserJobs(inputUserJobs: number[], user: User, trx: TransactionClientContract) {
-    try {
-      const userJobsPayload = await CreateUserJobValidator.validate(inputUserJobs)
-
-      const currentUserJobsDeleted = await UsersJob.onlyTrashed().where('userId', user.id)
-      const currentUserJobs = await UsersJob.findManyBy('userId', user.id)
+      const currentUserJobsDeleted = await UsersJob.onlyTrashed().where('userId', userId)
+      const currentUserJobs = await UsersJob.findManyBy('userId', userId)
 
       const alreadyInside = []
       const alreadyInsideOBJ: UsersJob[] = []
@@ -72,7 +40,7 @@ export class UserJobService {
         if (!alreadyInside.includes(userJobPayload)) {
           const newUserJob = new UsersJob()
           newUserJob.jobId = userJobPayload
-          newUserJob.userId = user.id
+          newUserJob.userId = userId
           newUserJob.useTransaction(trx)
           await newUserJob.save()
           alreadyInsideOBJ.push(newUserJob)
@@ -80,6 +48,19 @@ export class UserJobService {
       }
 
       return alreadyInsideOBJ
+    } catch (error) {
+      throw error
+    }
+  }
+
+  static async deleteUserJobs(userJobs: UsersJob[], trx: TransactionClientContract) {
+    try {
+      for (const userJob of userJobs) {
+        userJob.useTransaction(trx)
+        userJob.delete()
+      }
+
+      return true
     } catch (error) {
       throw error
     }

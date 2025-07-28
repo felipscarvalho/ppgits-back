@@ -17,11 +17,11 @@ export class AddressService {
     }
   }
 
-  static async update(address: any, trx: TransactionClientContract) {
+  static async update({ address }: { address: Address }, trx: TransactionClientContract) {
     try {
       const addressPayload = await UpdateAddressValidator.validate(address)
 
-      const updatedAddress = await Address.findOrFail(address.id, { client: trx })
+      const updatedAddress = await Address.findOrFail(addressPayload.id, { client: trx })
       await updatedAddress.useTransaction(trx).merge(addressPayload).save()
 
       return updatedAddress
@@ -35,7 +35,7 @@ export class AddressService {
       const address = await Address.findOrFail(id, { client: trx })
       await address.useTransaction(trx).delete()
 
-      return
+      return address
     } catch (error) {
       throw error
     }

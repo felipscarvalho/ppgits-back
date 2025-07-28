@@ -1,18 +1,13 @@
 import User from '#models/user'
 import UsersJob from '#models/users_job'
 import { TransactionClientContract } from '@adonisjs/lucid/types/database'
-import { UsefulFunctionService } from './useful_function_service.js'
 import { CreateUserJobValidator } from '#validators/user_job'
 
 export class UserJobService {
-  static async CreateUserJob(userJobs: number[], user: User, trx: TransactionClientContract) {
+  static async CreateUserJobs(userJobs: number[], user: User, trx: TransactionClientContract) {
     const submitedJobs: UsersJob[] = []
     try {
       if (userJobs) {
-        if (UsefulFunctionService.findDuplicated(userJobs)) {
-          throw new Error('Erro duplicated value for job')
-        }
-
         const userJobsPayload = await CreateUserJobValidator.validate(userJobs)
         for (const userJobPayload of userJobsPayload) {
           const userJobsR = new UsersJob()

@@ -108,7 +108,7 @@ export default class User extends compose(BaseModel, AuthFinder, SoftDeletes) {
   declare updatedAt: DateTime | null
 
   @column.dateTime()
-  declare deletedAt: DateTime
+  declare deletedAt: DateTime | null
 
   static accessTokens = DbAccessTokensProvider.forModel(User)
 }

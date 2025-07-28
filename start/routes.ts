@@ -7,23 +7,20 @@
 |
 */
 
-const AuthController = () => import('#controllers/auth_controller')
 import router from '@adonisjs/core/services/router'
-import { middleware } from './kernel.js'
+import { middleware } from '#start/kernel'
+import UserRoutes from '#start/routes/users'
+
+const AuthController = () => import('#controllers/auth_controller')
 const MenusController = () => import('#controllers/menus_controller')
-const UsersController = () => import('#controllers/users_controller')
 
-// router.get('/', (ctx) => {
-//   console.log(ctx.inspect())
-//   return ctx
-// })
-router.get('/users', [UsersController, 'index']).use([middleware.auth()])
-router.delete('/delete/:id', [UsersController, 'delete'])
-router.get('/read/:id', [UsersController, 'read'])
+router
+  .group(() => {
+    UserRoutes()
+  })
+  .prefix('/api/v1')
+//   .use([middleware.auth()])
 
-router.put('/update', [UsersController, 'update'])
-//rout to register a user
-router.post('/register', [UsersController, 'store']).as('create_user')
 //route to logout
 router.post('/login', [AuthController, 'login']).as('auth.login')
 //rout to login

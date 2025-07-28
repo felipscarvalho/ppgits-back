@@ -1,39 +1,41 @@
 import Address from '#models/address'
 import { TransactionClientContract } from '@adonisjs/lucid/types/database'
-import { CreateAddressValidator } from '#validators/address'
+import { CreateAddressValidator, UpdateAddressValidator } from '#validators/address'
 
 export class AddressService {
-  static async createAddress(address: any, trx: TransactionClientContract) {
+  static async create(
+    { address }: { address: Omit<Address, 'id'> },
+    trx?: TransactionClientContract
+  ) {
     try {
       const addressPayload = await CreateAddressValidator.validate(address)
-      const addressR = new Address()
-      addressR.fill(addressPayload)
-      addressR.useTransaction(trx)
-      await addressR.save()
-      return addressR
+      const createdAddress = await Address.create(addressPayload, { client: trx })
+
+      return createdAddress
     } catch (error) {
       throw error
     }
   }
 
-  static async deleteAddress(address: Address, trx: TransactionClientContract) {
+  static async update(address: any, trx: TransactionClientContract) {
     try {
-      address.useTransaction(trx)
-      address.delete()
-      return true
+      const addressPayload = await UpdateAddressValidator.validate(address)
+
+      const updatedAddress = await Address.findOrFail(address.id, { client: trx })
+      await updatedAddress.useTransaction(trx).merge(addressPayload).save()
+
+      return updatedAddress
     } catch (error) {
       throw error
     }
   }
 
-  static async updateAddress(address: any, trx: TransactionClientContract) {
+  static async delete({ id }: { id: number }, trx: TransactionClientContract) {
     try {
-      const addressPayload = await CreateAddressValidator.validate(address)
-      const currentAddress = await Address.findOrFail(address.id)
-      currentAddress.merge(addressPayload)
-      currentAddress.useTransaction(trx)
-      await currentAddress.save()
-      return currentAddress
+      const address = await Address.findOrFail(id, { client: trx })
+      await address.useTransaction(trx).delete()
+
+      return
     } catch (error) {
       throw error
     }

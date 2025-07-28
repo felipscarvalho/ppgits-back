@@ -1,6 +1,7 @@
-import UsersJob from '#models/users_job'
+import UsersJob from '#models/user_jobs'
 import { TransactionClientContract } from '@adonisjs/lucid/types/database'
-import { CreateUserJobValidator } from '#validators/user_job'
+import { UpdateUserJobValidator } from '#validators/user_job'
+import UserJobs from '#models/user_jobs'
 
 export class UserJobService {
   static async update(
@@ -8,59 +9,47 @@ export class UserJobService {
     trx: TransactionClientContract
   ) {
     try {
-      const userJobsPayload = await CreateUserJobValidator.validate(jobs)
+      const userJobsPayload = await UpdateUserJobValidator.validate(jobs)
 
-      const currentUserJobsDeleted = await UsersJob.onlyTrashed().where('userId', userId)
-      const currentUserJobs = await UsersJob.findManyBy('userId', userId)
+      const currentDeletedUserJobs = await UserJobs.onlyTrashed().where('userId', userId)
 
-      const alreadyInside = []
-      const alreadyInsideOBJ: UsersJob[] = []
-      //Para os não deletados:
-      for (const currentUserJob of currentUserJobs) {
-        if (!userJobsPayload.includes(currentUserJob.jobId)) {
-          //currentUserJob não está no recebido
-          currentUserJob.useTransaction(trx)
-          await currentUserJob.delete()
-        } else {
-          alreadyInside.push(currentUserJob.jobId)
-          alreadyInsideOBJ.push(currentUserJob)
+      for (const userJob of currentDeletedUserJobs) {
+        if (userJobsPayload.includes(userJob.jobId)) {
+          await userJob.useTransaction(trx).restore()
         }
       }
 
-      for (const currentUserJobDeleted of currentUserJobsDeleted) {
-        if (userJobsPayload.includes(currentUserJobDeleted.jobId)) {
-          currentUserJobDeleted.useTransaction(trx)
-          await currentUserJobDeleted.restore()
-          alreadyInside.push(currentUserJobDeleted.jobId)
-          alreadyInsideOBJ.push(currentUserJobDeleted)
+      for (const userJobId of userJobsPayload) {
+        await UserJobs.firstOrCreate(
+          { userId, jobId: userJobId },
+          { userId, jobId: userJobId },
+          { client: trx }
+        )
+      }
+
+      const currentUserJobs = await UserJobs.findManyBy('userId', userId)
+
+      for (const userJob of currentUserJobs) {
+        if (!userJobsPayload.includes(userJob.jobId)) {
+          await userJob.useTransaction(trx).delete()
         }
       }
 
-      for (const userJobPayload of userJobsPayload) {
-        if (!alreadyInside.includes(userJobPayload)) {
-          const newUserJob = new UsersJob()
-          newUserJob.jobId = userJobPayload
-          newUserJob.userId = userId
-          newUserJob.useTransaction(trx)
-          await newUserJob.save()
-          alreadyInsideOBJ.push(newUserJob)
-        }
-      }
+      const updatedUserJobs = await UserJobs.findManyBy('userId', userId, { client: trx })
 
-      return alreadyInsideOBJ
+      return updatedUserJobs
     } catch (error) {
       throw error
     }
   }
 
-  static async deleteUserJobs(userJobs: UsersJob[], trx: TransactionClientContract) {
+  static async delete({ jobs }: { jobs: UsersJob[] }, trx: TransactionClientContract) {
     try {
-      for (const userJob of userJobs) {
-        userJob.useTransaction(trx)
-        userJob.delete()
+      for (const job of jobs) {
+        job.useTransaction(trx).delete()
       }
 
-      return true
+      return
     } catch (error) {
       throw error
     }

@@ -9,8 +9,7 @@ export default function UserRoutes() {
       router.post('/', [UserController, 'store'])
       router.get('/:id', [UserController, 'getById'])
       router.put('/', [UserController, 'update'])
-
-      router.delete('/delete/:id', [UserController, 'delete'])
+      router.delete('/:id', [UserController, 'delete'])
     })
     .prefix('/users')
 }

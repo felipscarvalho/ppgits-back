@@ -5,13 +5,13 @@ import { BaseModel, belongsTo, column, hasMany } from '@adonisjs/lucid/orm'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 import { DbAccessTokensProvider } from '@adonisjs/auth/access_tokens'
 
-import Address from './address.js'
 import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
-import Module from './module.js'
 
-import UsersRole from './users_role.js'
-import UsersJob from './users_job.js'
-import Employer from './employer.js'
+import Address from '#models/address'
+import Module from '#models/module'
+import UserRoles from '#models/user_roles'
+import UserJobs from '#models/user_jobs'
+import Employer from '#models/employer'
 import { SoftDeletes } from 'adonis-lucid-soft-deletes'
 
 const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
@@ -95,11 +95,11 @@ export default class User extends compose(BaseModel, AuthFinder, SoftDeletes) {
   })
   declare employer: BelongsTo<typeof Employer>
 
-  @hasMany(() => UsersRole)
-  declare usersRoles: HasMany<typeof UsersRole>
+  @hasMany(() => UserRoles)
+  declare userRoles: HasMany<typeof UserRoles>
 
-  @hasMany(() => UsersJob)
-  declare usersJobs: HasMany<typeof UsersJob>
+  @hasMany(() => UserJobs)
+  declare userJobs: HasMany<typeof UserJobs>
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

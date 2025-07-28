@@ -1,18 +1,17 @@
 import User from '#models/user'
 import Role from '#models/role'
-import { AddressService } from './address_service.js'
 import db from '@adonisjs/lucid/services/db'
 import { CreateUserValidator, UpdateUserValidator } from '#validators/user'
+import { AddressService } from '#services/address_service'
 import { UserRoleService } from '#services/user_role_service'
 import { UserJobService } from '#services/user_job_service'
-import { IUser } from '#types/user_types'
 
 export class UserService {
   static async index({ page = 1, perPage = 20 }: { page: number; perPage: number }) {
     const users = await User.query()
       .preload('address')
-      .preload('usersRoles')
-      .preload('usersJobs')
+      .preload('userRoles')
+      .preload('userJobs')
       .paginate(page, perPage)
 
     return users
@@ -39,7 +38,7 @@ export class UserService {
     address,
     userRoles,
     userJobs,
-  }: IUser & { userRoles: number[]; userJobs: number[] }) {
+  }: Partial<User> & { userRoles: number[]; userJobs: number[] }) {
     const trx = await db.transaction()
 
     try {
@@ -75,10 +74,10 @@ export class UserService {
       }
 
       const createdRoles = await createdUser
-        .related('usersRoles')
+        .related('userRoles')
         .createMany(formattedUserRoles, { client: trx })
       const createdJobs = await createdUser
-        .related('usersJobs')
+        .related('userJobs')
         .createMany(formattedUserJobs, { client: trx })
 
       await trx.commit()
@@ -100,8 +99,8 @@ export class UserService {
     try {
       const user = await User.query()
         .preload('address')
-        .preload('usersRoles')
-        .preload('usersJobs')
+        .preload('userRoles')
+        .preload('userJobs')
         .where('id', id)
         .firstOrFail()
 
@@ -112,6 +111,7 @@ export class UserService {
   }
 
   static async update({
+    id,
     fullName,
     email,
     password,
@@ -132,11 +132,12 @@ export class UserService {
     address,
     userRoles,
     userJobs,
-  }: IUser & { userRoles: number[]; userJobs: number[] }) {
+  }: Partial<User> & { userRoles: number[]; userJobs: number[] }) {
     const trx = await db.transaction()
 
     try {
       const userPayload = await UpdateUserValidator.validate({
+        id,
         fullName,
         email,
         password,
@@ -156,22 +157,28 @@ export class UserService {
         employerId,
       })
       const currentUser = await User.findOrFail(userPayload.id, { client: trx })
-      // await currentUser.useTransaction(trx).merge(userPayload).save()
+      await currentUser.useTransaction(trx).merge(userPayload).save()
 
-      // // Address handling
-      // if (!currentUser.addressId && address) {
-      //   const createdAddress = await AddressService.create({ address }, trx)
-      //   await currentUser.useTransaction(trx).related('address').associate(createdAddress)
-      // }
+      // Address handling
+      let updatedAddress = null
+      if (!currentUser.addressId && address) {
+        const createdAddress = await AddressService.create({ address }, trx)
+        updatedAddress = createdAddress
+        await currentUser.useTransaction(trx).related('address').associate(createdAddress)
+      }
 
-      // if (currentUser.addressId && !address) {
-      //   const deletedAddress = await AddressService.delete({ id: currentUser.addressId }, trx)
-      //   await currentUser.useTransaction(trx).related('address').dissociate(deletedAddress)
-      // }
+      if (currentUser.addressId && !address) {
+        const deletedAddress = await AddressService.delete({ id: currentUser.addressId }, trx)
+        await currentUser.useTransaction(trx).related('address').dissociate(deletedAddress)
+      }
 
-      // if (currentUser.addressId && address) {
-      //   await AddressService.update({ address: { ...address, id: currentUser.addressId } }, trx)
-      // }
+      if (currentUser.addressId && address) {
+        const _updatedAddress = await AddressService.update(
+          { address: { ...address, id: currentUser.addressId } },
+          trx
+        )
+        updatedAddress = _updatedAddress
+      }
 
       const updatedUserRoles = await UserRoleService.update(
         { userId: currentUser.id, roles: userRoles },
@@ -185,7 +192,12 @@ export class UserService {
 
       await trx.commit()
 
-      return
+      return {
+        ...currentUser.toJSON(),
+        address: updatedAddress ? updatedAddress : {},
+        userRoles: updatedUserRoles,
+        userJobs: updatedUserJobs,
+      }
     } catch (error) {
       await trx.rollback()
 
@@ -193,40 +205,46 @@ export class UserService {
     }
   }
 
-  static async deleteUser(id: number) {
+  static async delete({ id }: { id: number }) {
     const trx = await db.transaction()
-    try {
-      const user = await User.findOrFail(id)
-      user.useTransaction(trx)
 
-      await user.load('address')
+    try {
+      const user = await User.query({ client: trx })
+        .preload('address')
+        .preload('userRoles')
+        .preload('userJobs')
+        .where('id', id)
+        .firstOrFail()
+
+      // console.log(user.userRoles)
+
       if (user.addressId) {
         await AddressService.delete({ id: user.addressId }, trx)
       }
 
-      await user.load('usersRoles')
-      if (user.usersRoles) {
-        await UserRoleService.deleteUserRoles(user.usersRoles, trx)
+      if (user.userRoles) {
+        await UserRoleService.delete({ roles: user.userRoles }, trx)
       }
 
-      await user.load('usersJobs')
-      if (user.usersJobs) {
-        await UserJobService.deleteUserJobs(user.usersJobs, trx)
+      if (user.userJobs) {
+        await UserJobService.delete({ jobs: user.userJobs }, trx)
       }
 
       await user.delete()
 
       trx.commit()
-      return true
+
+      return
     } catch (error) {
       trx.rollback()
+
       throw error
     }
   }
 
   static async getUserRoles(user: User) {
     await user.load('usersRoles')
-    const userRoles = user.usersRoles
+    const userRoles = user.userRoles
     const roles: Role[] = []
 
     for (const userRole of userRoles) {

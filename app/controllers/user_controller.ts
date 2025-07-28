@@ -101,6 +101,7 @@ export default class UserController {
   async update({ request, response }: HttpContext) {
     try {
       const {
+        id,
         fullName,
         email,
         password,
@@ -122,6 +123,7 @@ export default class UserController {
         userRoles,
         userJobs,
       } = request.only([
+        'id',
         'fullName',
         'email',
         'password',
@@ -146,6 +148,7 @@ export default class UserController {
       ])
 
       const result = await UserService.update({
+        id,
         fullName,
         email,
         password,
@@ -176,8 +179,11 @@ export default class UserController {
 
   async delete({ request, response, params }: HttpContext) {
     try {
-      await UserService.deleteUser(params.id)
-      response.sendSuccess({ message: 'success deleted' }, request, 200)
+      const { id } = params
+
+      await UserService.delete({ id })
+
+      response.sendSuccess({ message: 'deleted user successfully' }, request, 200)
     } catch (error) {
       throw error
     }

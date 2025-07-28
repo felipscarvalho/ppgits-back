@@ -8,7 +8,7 @@ export type Options = {
 }
 
 async function unique(value: unknown, options: Options, field: FieldContext) {
-  if (typeof value !== 'string') {
+  if (typeof value !== 'string' && typeof value !== 'number') {
     return
   }
 

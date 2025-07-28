@@ -1,6 +1,6 @@
 import { UpdateUserRoleValidator } from '#validators/user_role'
 import { TransactionClientContract } from '@adonisjs/lucid/types/database'
-import UsersRole from '#models/users_role'
+import UserRoles from '#models/user_roles'
 
 export class UserRoleService {
   static async update(
@@ -10,13 +10,23 @@ export class UserRoleService {
     try {
       const userRolesPayload = await UpdateUserRoleValidator.validate(roles)
 
-      const currentDeletedUserRoles = await UsersRole.onlyTrashed().where('userId', userId)
+      const currentDeletedUserRoles = await UserRoles.onlyTrashed().where('userId', userId)
 
       for (const userRole of currentDeletedUserRoles) {
-        await userRole.useTransaction(trx).restore()
+        if (userRolesPayload.includes(userRole.roleId)) {
+          await userRole.useTransaction(trx).restore()
+        }
       }
 
-      const currentUserRoles = await UsersRole.findManyBy('userId', userId)
+      for (const userRoleId of userRolesPayload) {
+        await UserRoles.firstOrCreate(
+          { userId, roleId: userRoleId },
+          { userId, roleId: userRoleId },
+          { client: trx }
+        )
+      }
+
+      const currentUserRoles = await UserRoles.findManyBy('userId', userId)
 
       for (const userRole of currentUserRoles) {
         if (!userRolesPayload.includes(userRole.roleId)) {
@@ -24,21 +34,21 @@ export class UserRoleService {
         }
       }
 
-      const updatedUserRoles = await UsersRole.findManyBy('userId', userId)
+      const updatedUserRoles = await UserRoles.findManyBy('userId', userId, { client: trx })
 
-      console.log({ updatedUserRoles, currentUserRoles })
+      return updatedUserRoles
     } catch (error) {
       throw error
     }
   }
 
-  static async deleteUserRoles(userRoles: UsersRole[], trx: TransactionClientContract) {
+  static async delete({ roles }: { roles: UserRoles[] }, trx: TransactionClientContract) {
     try {
-      for (const userRole of userRoles) {
-        userRole.useTransaction(trx)
-        userRole.delete()
+      for (const role of roles) {
+        role.useTransaction(trx).delete()
       }
-      return true
+
+      return
     } catch (error) {
       throw error
     }

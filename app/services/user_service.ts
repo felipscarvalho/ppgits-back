@@ -1,5 +1,4 @@
 import User from '#models/user'
-import Role from '#models/role'
 import db from '@adonisjs/lucid/services/db'
 import { CreateUserValidator, UpdateUserValidator } from '#validators/user'
 import { AddressService } from '#services/address_service'
@@ -216,8 +215,6 @@ export class UserService {
         .where('id', id)
         .firstOrFail()
 
-      // console.log(user.userRoles)
-
       if (user.addressId) {
         await AddressService.delete({ id: user.addressId }, trx)
       }
@@ -240,18 +237,5 @@ export class UserService {
 
       throw error
     }
-  }
-
-  static async getUserRoles(user: User) {
-    await user.load('usersRoles')
-    const userRoles = user.userRoles
-    const roles: Role[] = []
-
-    for (const userRole of userRoles) {
-      await userRole.load('role')
-      roles.push(userRole.role)
-    }
-
-    return roles
   }
 }

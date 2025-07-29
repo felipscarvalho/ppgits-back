@@ -1,8 +1,22 @@
 import { UpdateUserRoleValidator } from '#validators/user_role'
 import { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import UserRoles from '#models/user_roles'
+import User from '#models/user'
+import Role from '#models/role'
 
 export class UserRoleService {
+  static async index({ userId }: { userId: number }) {
+    const user = await User.query().preload('userRoles').where('id', userId).firstOrFail()
+    const roles: Role[] = []
+
+    for (const userRole of user.userRoles) {
+      await userRole.load('role')
+      roles.push(userRole.role)
+    }
+
+    return roles
+  }
+
   static async update(
     { userId, roles }: { userId: number; roles: number[] },
     trx: TransactionClientContract

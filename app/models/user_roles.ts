@@ -3,8 +3,8 @@ import { BaseModel, column, belongsTo } from '@adonisjs/lucid/orm'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import { compose } from '@adonisjs/core/helpers'
 
-import User from './user.js'
-import Role from './role.js'
+import User from '#models/user'
+import Role from '#models/role'
 import { SoftDeletes } from 'adonis-lucid-soft-deletes'
 
 export default class UserRoles extends compose(BaseModel, SoftDeletes) {

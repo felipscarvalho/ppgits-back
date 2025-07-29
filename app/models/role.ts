@@ -3,9 +3,9 @@ import { BaseModel, hasMany, column } from '@adonisjs/lucid/orm'
 import type { HasMany } from '@adonisjs/lucid/types/relations'
 import { compose } from '@adonisjs/core/helpers'
 
-import UsersRole from './user_roles.js'
-import Job from './job.js'
-import RoleMenu from './role_menu.js'
+import UsersRole from '#models/user_roles'
+import Job from '#models/job'
+import RoleMenu from '#models/role_menu'
 import { SoftDeletes } from 'adonis-lucid-soft-deletes'
 
 export default class Role extends compose(BaseModel, SoftDeletes) {

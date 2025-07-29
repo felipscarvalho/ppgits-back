@@ -1,91 +1,68 @@
-import { UsefulFunctionService } from './useful_function_service.js'
-import { CreateUserRoleValidator } from '#validators/user_role'
-import User from '#models/user'
+import { UpdateUserRoleValidator } from '#validators/user_role'
 import { TransactionClientContract } from '@adonisjs/lucid/types/database'
-import UsersRole from '#models/users_role'
+import UserRoles from '#models/user_roles'
+import User from '#models/user'
+import Role from '#models/role'
 
 export class UserRoleService {
-  static async CreateUserRole(userRoles: number[], user: User, trx: TransactionClientContract) {
-    const submitedRoles: UsersRole[] = []
-    try {
-      if (UsefulFunctionService.findDuplicated(userRoles)) {
-        throw new Error('Erro duplicated value for role')
-      }
-      const userRolesPayload = await CreateUserRoleValidator.validate(userRoles)
+  static async index({ userId }: { userId: number }) {
+    const user = await User.query().preload('userRoles').where('id', userId).firstOrFail()
+    const roles: Role[] = []
 
-      for (const userRolePayload of userRolesPayload) {
-        const userRolesR = new UsersRole()
-        userRolesR.roleId = userRolePayload
-        userRolesR.userId = user.id
-        userRolesR.useTransaction(trx)
-        await userRolesR.save()
-        submitedRoles.push(userRolesR)
-      }
-
-      return submitedRoles
-    } catch (error) {
-      throw error
+    for (const userRole of user.userRoles) {
+      await userRole.load('role')
+      roles.push(userRole.role)
     }
+
+    return roles
   }
 
-  static async deleteUserRoles(userRoles: UsersRole[], trx: TransactionClientContract) {
-    try {
-      for (const userRole of userRoles) {
-        userRole.useTransaction(trx)
-        userRole.delete()
-      }
-      return true
-    } catch (error) {
-      throw error
-    }
-  }
-
-  static async updateUserRoles(
-    inputUserRoles: number[],
-    user: User,
+  static async update(
+    { userId, roles }: { userId: number; roles: number[] },
     trx: TransactionClientContract
   ) {
     try {
-      const userRolesPayload = await CreateUserRoleValidator.validate(inputUserRoles)
+      const userRolesPayload = await UpdateUserRoleValidator.validate(roles)
 
-      const currentUserRolesDeleted = await UsersRole.onlyTrashed().where('userId', user.id)
-      const currentUserRoles = await UsersRole.findManyBy('userId', user.id)
+      const currentDeletedUserRoles = await UserRoles.onlyTrashed().where('userId', userId)
 
-      const alreadyInside = []
-      const alreadyInsideOBJ: UsersRole[] = []
-      //Para os não deletados:
-      for (const currentUserRole of currentUserRoles) {
-        if (!userRolesPayload.includes(currentUserRole.roleId)) {
-          //currentUserRole não está no recebido
-          currentUserRole.useTransaction(trx)
-          await currentUserRole.delete()
-        } else {
-          alreadyInside.push(currentUserRole.roleId)
-          alreadyInsideOBJ.push(currentUserRole)
+      for (const userRole of currentDeletedUserRoles) {
+        if (userRolesPayload.includes(userRole.roleId)) {
+          await userRole.useTransaction(trx).restore()
         }
       }
 
-      for (const currentUserRoleDeleted of currentUserRolesDeleted) {
-        if (userRolesPayload.includes(currentUserRoleDeleted.roleId)) {
-          currentUserRoleDeleted.useTransaction(trx)
-          await currentUserRoleDeleted.restore()
-          alreadyInside.push(currentUserRoleDeleted.roleId)
-          alreadyInsideOBJ.push(currentUserRoleDeleted)
+      for (const userRoleId of userRolesPayload) {
+        await UserRoles.firstOrCreate(
+          { userId, roleId: userRoleId },
+          { userId, roleId: userRoleId },
+          { client: trx }
+        )
+      }
+
+      const currentUserRoles = await UserRoles.findManyBy('userId', userId)
+
+      for (const userRole of currentUserRoles) {
+        if (!userRolesPayload.includes(userRole.roleId)) {
+          await userRole.useTransaction(trx).delete()
         }
       }
 
-      for (const userRolePayload of userRolesPayload) {
-        if (!alreadyInside.includes(userRolePayload)) {
-          const newUserRole = new UsersRole()
-          newUserRole.roleId = userRolePayload
-          newUserRole.userId = user.id
-          newUserRole.useTransaction(trx)
-          await newUserRole.save()
-          alreadyInsideOBJ.push(newUserRole)
-        }
+      const updatedUserRoles = await UserRoles.findManyBy('userId', userId, { client: trx })
+
+      return updatedUserRoles
+    } catch (error) {
+      throw error
+    }
+  }
+
+  static async delete({ roles }: { roles: UserRoles[] }, trx: TransactionClientContract) {
+    try {
+      for (const role of roles) {
+        role.useTransaction(trx).delete()
       }
 
-      return alreadyInsideOBJ
+      return
     } catch (error) {
       throw error
     }

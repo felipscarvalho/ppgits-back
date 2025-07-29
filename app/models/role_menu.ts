@@ -1,8 +1,8 @@
 import { DateTime } from 'luxon'
 import { BaseModel, belongsTo, column } from '@adonisjs/lucid/orm'
-import Role from './role.js'
+import Role from '#models/role'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
-import Menu from './menu.js'
+import Menu from '#models/menu'
 import { SoftDeletes } from 'adonis-lucid-soft-deletes'
 import { compose } from '@adonisjs/core/helpers'
 

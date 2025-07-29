@@ -1,13 +1,12 @@
-
 import { DateTime } from 'luxon'
 import { BaseModel, column, hasMany, belongsTo } from '@adonisjs/lucid/orm'
-import Address from './address.js'
+import Address from '#models/address'
 import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
-import User from './user.js'
+import User from '#models/user'
 import { compose } from '@adonisjs/core/helpers'
 import { SoftDeletes } from 'adonis-lucid-soft-deletes'
 
-export default class Employer extends compose(BaseModel,SoftDeletes) {
+export default class Employer extends compose(BaseModel, SoftDeletes) {
   static table = 'base.employers'
 
   @column({ isPrimary: true })
@@ -45,4 +44,3 @@ export default class Employer extends compose(BaseModel,SoftDeletes) {
   @column.dateTime()
   declare deletedAt: DateTime
 }
-

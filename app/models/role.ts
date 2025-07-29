@@ -1,15 +1,14 @@
-
 import { DateTime } from 'luxon'
-import { BaseModel, hasMany, column} from '@adonisjs/lucid/orm'
+import { BaseModel, hasMany, column } from '@adonisjs/lucid/orm'
 import type { HasMany } from '@adonisjs/lucid/types/relations'
 import { compose } from '@adonisjs/core/helpers'
 
-import UsersRole from './users_role.js'
-import Job from './job.js'
-import RoleMenu from './role_menu.js'
+import UsersRole from '#models/user_roles'
+import Job from '#models/job'
+import RoleMenu from '#models/role_menu'
 import { SoftDeletes } from 'adonis-lucid-soft-deletes'
 
-export default class Role extends compose(BaseModel,SoftDeletes)  {
+export default class Role extends compose(BaseModel, SoftDeletes) {
   static table = 'base.roles'
 
   @column({ isPrimary: true })
@@ -29,11 +28,10 @@ export default class Role extends compose(BaseModel,SoftDeletes)  {
   })
   declare usersRoles: HasMany<typeof UsersRole>
 
-  @hasMany(()=>RoleMenu)
+  @hasMany(() => RoleMenu)
   declare roleMenus: HasMany<typeof RoleMenu>
 
-
-  @hasMany(()=> Job)
+  @hasMany(() => Job)
   declare jobs: HasMany<typeof Job>
 
   @column.dateTime({ autoCreate: true })
@@ -45,4 +43,3 @@ export default class Role extends compose(BaseModel,SoftDeletes)  {
   @column.dateTime()
   declare deletedAt: DateTime
 }
-

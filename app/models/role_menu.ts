@@ -8,10 +8,14 @@ import { compose } from '@adonisjs/core/helpers'
 
 export default class RoleMenu extends compose(BaseModel, SoftDeletes) {
   static table = 'base.role_menus'
-  @column({ isPrimary: true })
-  declare roleId: number
 
   @column({ isPrimary: true })
+  declare id: number
+
+  @column()
+  declare roleId: number
+
+  @column()
   declare menuId: number
 
   @belongsTo(() => Role)

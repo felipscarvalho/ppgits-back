@@ -10,10 +10,13 @@ import { SoftDeletes } from 'adonis-lucid-soft-deletes'
 export default class UserJobs extends compose(BaseModel, SoftDeletes) {
   static table = 'base.users_jobs'
 
-  @column({ isPrimary: true, columnName: 'user_id' })
+  @column({ isPrimary: true })
+  declare id: number
+
+  @column()
   declare userId: number
 
-  @column({ isPrimary: true, columnName: 'job_id' })
+  @column()
   declare jobId: number
 
   @belongsTo(() => Job, {

@@ -1,6 +1,7 @@
 import vine from '@vinejs/vine'
 import { DateTime } from 'luxon'
 
+const cpfRegex = new RegExp('^\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}$')
 // Validador para criação de usuário
 export const CreateUserValidator = vine.compile(
   vine.object({
@@ -21,7 +22,7 @@ export const CreateUserValidator = vine.compile(
       })
       .transform((date) => DateTime.fromJSDate(date)),
     status: vine.boolean(),
-    cpf: vine.string().trim().uniqueValue({ table: 'users', column: 'cpf' }),
+    cpf: vine.string().trim().uniqueValue({ table: 'users', column: 'cpf' }).regex(cpfRegex),
     rg: vine.string().trim().uniqueValue({ table: 'users', column: 'rg' }),
     pisPasep: vine.string().trim().uniqueValue({ table: 'users', column: 'pis_pasep' }),
     salary: vine.number().nullable(),
@@ -57,7 +58,7 @@ export const UpdateUserValidator = vine.compile(
       })
       .transform((date) => DateTime.fromJSDate(date)),
     status: vine.boolean(),
-    cpf: vine.string().trim().isOwner({ table: 'users', column: 'cpf' }),
+    cpf: vine.string().trim().isOwner({ table: 'users', column: 'cpf' }).regex(cpfRegex),
     rg: vine.string().trim().isOwner({ table: 'users', column: 'rg' }),
     pisPasep: vine.string().trim().isOwner({ table: 'users', column: 'pis_pasep' }),
     salary: vine.number().nullable(),

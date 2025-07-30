@@ -6,8 +6,7 @@ export default class extends BaseSchema {
 
   async up() {
     this.schema.withSchema(this.schemaName).createTable(this.tableName, (table) => {
-      table.primary(['user_id', 'job_id'])
-
+      table.increments('id')
       table
         .integer('user_id')
         .unsigned()

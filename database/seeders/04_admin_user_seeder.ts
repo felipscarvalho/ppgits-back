@@ -49,7 +49,7 @@ export default class AdminUserSeeder {
       registrationValue: 'xxxx',
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
-      deletedAt: DateTime.now(),
+      deletedAt: null,
     })
 
     await User.accessTokens.create(user)

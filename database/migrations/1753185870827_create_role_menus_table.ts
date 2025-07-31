@@ -6,7 +6,7 @@ export default class extends BaseSchema {
 
   async up() {
     this.schema.withSchema(this.schemaName).createTable(this.tableName, (table) => {
-      table.primary(['role_id', 'menu_id'])
+      table.increments('id')
       table.integer('role_id').references('id').inTable('base.roles')
       table.integer('menu_id').references('id').inTable('base.menus')
 

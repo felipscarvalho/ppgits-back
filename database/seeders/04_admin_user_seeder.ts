@@ -3,6 +3,8 @@ import Address from '#models/address'
 import Employer from '#models/employer'
 
 import { DateTime } from 'luxon'
+import Role from '#models/role'
+import UserRoles from '#models/user_roles'
 
 export default class AdminUserSeeder {
   // Defina o tipo de retorno explícito para o método run
@@ -51,7 +53,11 @@ export default class AdminUserSeeder {
       updatedAt: DateTime.now(),
       deletedAt: null,
     })
-
+    const admRole = await Role.findBy('cbo', 'admin')
+    await UserRoles.create({
+      roleId: admRole?.id,
+      userId: user.id,
+    })
     await User.accessTokens.create(user)
   }
 }

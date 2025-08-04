@@ -10,7 +10,7 @@ export default class extends BaseSchema {
 
       table.integer('module_id').nullable().references('id').inTable('base.modules')
 
-      table.integer('parent_menu_id')
+      table.integer('parent_menu_id').nullable()
       table.string('path')
       table.string('name')
       table.string('alias')

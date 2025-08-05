@@ -98,6 +98,17 @@ export default class UserController {
     }
   }
 
+  async getBy({ request, response }: HttpContext) {
+    const { page, perPage, searchBy, value } = request.only([
+      'page',
+      'perPage',
+      'searchBy',
+      'value',
+    ])
+    const users = await UserService.searchBy({ page, perPage, searchBy, value })
+    return response.sendSuccess(users, request, 200)
+  }
+
   async update({ request, response }: HttpContext) {
     try {
       const {

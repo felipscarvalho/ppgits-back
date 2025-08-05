@@ -12,6 +12,7 @@ import { middleware } from '#start/kernel'
 import UserRoutes from '#start/routes/users'
 import AuthRoutes from '#start/routes/auth'
 import MenusRoutes from './routes/menus.js'
+import RoleRoutes from './routes/roles.js'
 
 const AuthController = () => import('#controllers/auth_controller')
 
@@ -22,6 +23,7 @@ router
     UserRoutes()
     AuthRoutes()
     MenusRoutes()
+    RoleRoutes()
   })
   .prefix('/api/v1')
   .use([middleware.auth()])

@@ -109,6 +109,27 @@ export class UserService {
     }
   }
 
+  static async searchBy({
+    page = 1,
+    perPage = 20,
+    searchBy,
+    value,
+  }: {
+    page: number
+    perPage: number
+    searchBy: string
+    value: string
+  }) {
+    const users = await User.query()
+      .preload('address')
+      .preload('userRoles')
+      .preload('userJobs')
+      .whereLike(searchBy, `${value}%`)
+      .paginate(page, perPage)
+
+    return users
+  }
+
   static async update({
     id,
     fullName,

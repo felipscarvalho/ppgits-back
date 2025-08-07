@@ -1,11 +1,11 @@
 import { DateTime } from 'luxon'
 import hash from '@adonisjs/core/services/hash'
 import { compose } from '@adonisjs/core/helpers'
-import { BaseModel, belongsTo, column, hasMany } from '@adonisjs/lucid/orm'
+import { BaseModel, belongsTo, column, hasMany, hasOne } from '@adonisjs/lucid/orm'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 import { DbAccessTokensProvider } from '@adonisjs/auth/access_tokens'
 
-import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
+import type { BelongsTo, HasMany, HasOne } from '@adonisjs/lucid/types/relations'
 
 import Address from '#models/address'
 import Module from '#models/module'
@@ -13,6 +13,8 @@ import UserRoles from '#models/user_roles'
 import UserJobs from '#models/user_jobs'
 import Employer from '#models/employer'
 import { SoftDeletes } from 'adonis-lucid-soft-deletes'
+import Patient from './psi/patient.js'
+import FollowUp from './psi/follow_up.js'
 
 const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
   uids: ['email'],
@@ -100,6 +102,12 @@ export default class User extends compose(BaseModel, AuthFinder, SoftDeletes) {
 
   @hasMany(() => UserJobs)
   declare userJobs: HasMany<typeof UserJobs>
+
+  @hasOne(() => Patient)
+  declare patient: HasOne<typeof Patient>
+
+  @hasMany(() => FollowUp)
+  declare followUp: HasMany<typeof FollowUp>
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

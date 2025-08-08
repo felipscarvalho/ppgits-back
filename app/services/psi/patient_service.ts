@@ -7,6 +7,16 @@ export class PatientService {
   }
 
   static async list({ page = 1, perPage = 20 }: { page: number; perPage: number }) {
-    return await Patient.query().preload('patientReport').preload('user').paginate(page, perPage)
+    return await Patient.query().preload('user').paginate(page, perPage)
+  }
+
+  static async getById(patientId: number) {
+    try {
+      const patient = await Patient.findOrFail(patientId)
+      await patient.load('patientReport')
+      return patient
+    } catch (error) {
+      throw error
+    }
   }
 }

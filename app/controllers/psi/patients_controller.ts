@@ -21,4 +21,14 @@ export default class PatientsController {
       throw error
     }
   }
+
+  async getById({ request, response, params }: HttpContext) {
+    try {
+      const patientId = params.id
+      const patient = await PatientService.getById(patientId)
+      return response.sendSuccess(patient, request, 200)
+    } catch (error) {
+      throw error
+    }
+  }
 }

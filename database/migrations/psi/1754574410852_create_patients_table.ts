@@ -7,7 +7,7 @@ export default class extends BaseSchema {
   async up() {
     this.schema.withSchema(this.schemaName).createTable(this.tableName, (table) => {
       table.increments('id')
-      table.integer('user_id').references('id').inTable('base.users').notNullable()
+      table.integer('user_id').references('id').inTable('base.users').notNullable().unique()
       table.boolean('is_active').defaultTo(true)
 
       table.timestamp('created_at')

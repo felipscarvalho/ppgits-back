@@ -4,6 +4,8 @@ import Patient from './patient.js'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 
 export default class PatientReport extends BaseModel {
+  static table = 'psi.patient_reports'
+
   @column({ isPrimary: true })
   declare id: number
 
@@ -11,10 +13,10 @@ export default class PatientReport extends BaseModel {
   declare patientId: number
 
   @column()
-  declare patientReport: string
+  declare patientReport: string | null
 
   @column()
-  declare catReport: string
+  declare catReport: string | null
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

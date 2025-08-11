@@ -7,7 +7,7 @@ export default class extends BaseSchema {
   async up() {
     this.schema.withSchema(this.schemaName).createTable(this.tableName, (table) => {
       table.increments('id')
-      table.integer('patient_id').references('id').inTable('psi.patients').notNullable()
+      table.integer('patient_id').references('id').inTable('psi.patients').notNullable().unique()
       table.text('cat_report').nullable()
       table.text('patient_report').nullable()
 

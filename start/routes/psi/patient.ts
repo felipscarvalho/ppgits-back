@@ -1,3 +1,4 @@
+import PatientReportsController from '#controllers/psi/patient_reports_controller'
 import { middleware } from '#start/kernel'
 import router from '@adonisjs/core/services/router'
 
@@ -11,8 +12,12 @@ export default function PatientRoutes() {
         .use([middleware.permissionRole(['Psicólogo do trabalho'])])
       router.post('/', [PatientController, 'store'])
       router
-        .get('/:id', [PatientController, 'getById'])
+        .get('/:id', [PatientReportsController, 'getById'])
         .use([middleware.permissionRole(['Psicólogo do trabalho'])])
+      router
+        .put('/', [PatientReportsController, 'update'])
+        .use([middleware.permissionRole(['Psicólogo do trabalho'])])
+      router.delete('/:id', [PatientController, 'stopFollowUp'])
     })
     .prefix('/psi')
 }

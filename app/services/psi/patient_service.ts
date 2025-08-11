@@ -1,5 +1,7 @@
+import FollowUp from '#models/psi/follow_up'
 import Patient from '#models/psi/patient'
 import PatientReport from '#models/psi/patient_report'
+import Role from '#models/role'
 import { CreatePatientValidator } from '#validators/psi/patientValidator'
 import db from '@adonisjs/lucid/services/db'
 
@@ -8,7 +10,17 @@ export class PatientService {
     const trx = await db.transaction()
     try {
       const payload = await CreatePatientValidator.validate({ userId })
+
+      const psi = await Role.findByOrFail('name', 'Psicólogo do trabalho')
+      await psi.load('usersRoles')
+      const psiId = psi.usersRoles[0].userId
+
       const patient = await Patient.create({ userId: payload.userId }, { client: trx })
+
+      const follow_up = await FollowUp.create(
+        { patientId: patient.id, isActive: true, psichologistId: psiId },
+        { client: trx }
+      )
 
       const report = await PatientReport.create(
         {
@@ -19,24 +31,30 @@ export class PatientService {
         { client: trx }
       )
       await trx.commit()
-      return { patient, report }
+      return { patient, report, follow_up }
     } catch (error) {
       trx.rollback()
       throw error
     }
   }
 
-  static async list({ page = 1, perPage = 20 }: { page: number; perPage: number }) {
+  static async index({ page = 1, perPage = 20 }: { page: number; perPage: number }) {
     const patients = await Patient.query().preload('user').paginate(page, perPage)
     return patients
   }
 
-  static async getById(patientId: number) {
+  static async stopFollowUp(patientId: number) {
     try {
-      const patient = await Patient.findOrFail(patientId)
-      await patient.load('patientReport')
-      const report = patient.patientReport
-      return { patient, report }
+      const followUp = await FollowUp.query()
+        .where('patient_id', patientId)
+        .whereNot('isActive', false)
+        .first()
+
+      if (followUp) {
+        followUp.isActive = false
+        await followUp.save()
+      }
+      return
     } catch (error) {
       throw error
     }

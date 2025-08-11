@@ -6,6 +6,7 @@ import Patient from './patient.js'
 import Consultation from './consultation.js'
 
 export default class FollowUp extends BaseModel {
+  static table = 'psi.follow_ups'
   @column({ isPrimary: true })
   declare id: number
 

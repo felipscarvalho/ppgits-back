@@ -3,18 +3,26 @@ import { UpdatePatientReportValidator } from '#validators/psi/patient_report'
 
 export class PatientReportService {
   // Your code here
-  static async update({ id, patientId, patientReport, catReport }: Partial<PatientReport>) {
+  static async update({ id, patientReport, catReport }: Partial<PatientReport>) {
     try {
       const payload = await UpdatePatientReportValidator.validate({
         id,
-        patientId,
         patientReport,
         catReport,
       })
 
-      const report = await PatientReport.findByOrFail('patientId', payload.patientId)
+      const report = await PatientReport.findOrFail(id)
       report.merge(payload)
       await report.save()
+      return report
+    } catch (error) {
+      throw error
+    }
+  }
+
+  static async getById(patientId: number) {
+    try {
+      const report = await PatientReport.findByOrFail('patient_id', patientId)
       return report
     } catch (error) {
       throw error

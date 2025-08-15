@@ -23,9 +23,7 @@ export default class Role extends compose(BaseModel, SoftDeletes) {
   @column()
   declare cbo: string
 
-  @hasMany(() => UsersRole, {
-    foreignKey: 'role_id',
-  })
+  @hasMany(() => UsersRole)
   declare usersRoles: HasMany<typeof UsersRole>
 
   @hasMany(() => RoleMenu)

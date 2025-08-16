@@ -25,7 +25,7 @@ export default class PatientsController {
   async stopFollowUp({ request, response, params }: HttpContext) {
     try {
       const patientId = params.id
-      await PatientService.stopFollowUp(patientId)
+      await PatientService.deletePatient(patientId)
       return response.sendSuccess('follow up finished', request, 200)
     } catch (error) {
       throw error

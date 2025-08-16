@@ -40,22 +40,36 @@ export class PatientService {
 
   static async index({ page = 1, perPage = 20 }: { page: number; perPage: number }) {
     const patients = await Patient.query().preload('user').paginate(page, perPage)
+
+    // const patients = await FollowUp.query().preload('patient').paginate(page, perPage)
+
+    // for (const patient of patients) {
+    //   await patient.patient.load('user')
+    // }
     return patients
   }
 
-  static async stopFollowUp(patientId: number) {
+  static async deletePatient(patientId: number) {
+    const trx = await db.transaction()
     try {
-      const followUp = await FollowUp.query()
-        .where('patient_id', patientId)
-        .whereNot('isActive', false)
-        .first()
+      const patient = await Patient.findOrFail(patientId)
+      await patient.load('followUp')
+      await patient.load('patientReport')
+      const patientReport = patient.patientReport
+      const followUp = patient.followUp
 
-      if (followUp) {
-        followUp.isActive = false
-        await followUp.save()
-      }
+      patient.useTransaction(trx)
+      followUp.useTransaction(trx)
+      patientReport.useTransaction(trx)
+
+      await followUp.delete()
+      await patientReport.delete()
+      await patient.delete()
+
+      await trx.commit()
       return
     } catch (error) {
+      await trx.rollback()
       throw error
     }
   }

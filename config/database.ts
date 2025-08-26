@@ -15,7 +15,7 @@ const dbConfig = defineConfig({
       },
       migrations: {
         naturalSort: true,
-        paths: ['database/migrations', 'database/migrations/psi'],
+        paths: ['database/migrations', 'database/migrations/psi', 'database/migrations/pcmso'],
       },
     },
   },

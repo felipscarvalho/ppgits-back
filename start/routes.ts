@@ -15,6 +15,7 @@ import MenusRoutes from './routes/menus.js'
 import RoleRoutes from './routes/roles.js'
 import PatientRoutes from './routes/psi/patient.js'
 import CidRoutes from './routes/pcmso/cid.js'
+import CatRoutes from './routes/pcmso/cat.js'
 
 const AuthController = () => import('#controllers/auth_controller')
 
@@ -28,6 +29,7 @@ router
     RoleRoutes()
     PatientRoutes()
     CidRoutes()
+    CatRoutes()
   })
   .prefix('/api/v1')
   .use([middleware.auth()])

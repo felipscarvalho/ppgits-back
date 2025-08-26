@@ -1,7 +1,11 @@
 import { DateTime } from 'luxon'
-import { BaseModel, column } from '@adonisjs/lucid/orm'
+import { BaseModel, column, hasMany } from '@adonisjs/lucid/orm'
+import CatCid from './cat_cid.js'
+import type { HasMany } from '@adonisjs/lucid/types/relations'
+import { compose } from '@adonisjs/core/helpers'
+import { SoftDeletes } from 'adonis-lucid-soft-deletes'
 
-export default class Cid extends BaseModel {
+export default class Cid extends compose(BaseModel, SoftDeletes) {
   static table = 'pcmso.cids'
   @column({ isPrimary: true })
   declare id: number
@@ -20,4 +24,7 @@ export default class Cid extends BaseModel {
 
   @column.dateTime()
   declare deletedAt: DateTime
+
+  @hasMany(() => CatCid)
+  declare catCids: HasMany<typeof CatCid>
 }

@@ -1,4 +1,4 @@
-import CidsController from '#controllers/cids_controller'
+import CidsController from '#controllers/pcmso/cids_controller'
 import { middleware } from '#start/kernel'
 import router from '@adonisjs/core/services/router'
 

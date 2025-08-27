@@ -17,7 +17,7 @@ export default class Cat extends compose(BaseModel, SoftDeletes) {
   declare pcmsoId: number
 
   @column()
-  declare userEmitter: number
+  declare userId: number
 
   @column()
   declare accidentSite?: string
@@ -60,5 +60,5 @@ export default class Cat extends compose(BaseModel, SoftDeletes) {
   declare catCids: HasMany<typeof CatCid>
 
   @belongsTo(() => User)
-  declare user: BelongsTo<typeof User>
+  declare userEmitter: BelongsTo<typeof User>
 }

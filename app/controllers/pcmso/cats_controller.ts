@@ -66,29 +66,9 @@ export default class CatsController {
 
   async index({ request, response }: HttpContext) {
     try {
-      const { page, perPage, searchBy, value } = request.only([
-        'page',
-        'perPage',
-        'searchBy',
-        'value',
-      ])
+      const { page, perPage } = request.only(['page', 'perPage'])
 
-      const users = await UserService.searchBy({ page, perPage, searchBy, value })
-
-      const usersId = []
-
-      for (const user of users) {
-        usersId.push(user.id)
-      }
-
-      const pcmsos = await Pcmso.query().whereIn('user_id', usersId)
-
-      let cats = {}
-
-      for (const pcmso of pcmsos) {
-        await pcmso.load('cats')
-        cats = { ...pcmso.cats }
-      }
+      const cats = await CatService.index({ page, perPage })
 
       return response.sendSuccess(cats, request, 200)
     } catch (error) {

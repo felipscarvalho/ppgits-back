@@ -6,13 +6,13 @@ export default class extends BaseSchema {
 
   async up() {
     this.schema.withSchema(this.schemaName).alterTable(this.tableName, (table) => {
-      table.integer('user_emitter').references('id').inTable('base.users').notNullable()
+      table.integer('user_id').references('id').inTable('base.users').notNullable()
     })
   }
 
   async down() {
     this.schema.withSchema(this.schemaName).alterTable(this.tableName, (table) => {
-      table.dropColumn('user_emitter')
+      table.dropColumn('user_id')
     })
   }
 }

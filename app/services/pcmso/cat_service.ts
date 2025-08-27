@@ -54,7 +54,7 @@ export class CatService {
           accidentType: payload.accidentType,
           accidentDescription: payload.accidentDescription,
           accidentCauseDescription: payload.accidentCauseDescription,
-          userEmitter: payload.userEmitter,
+          userId: payload.userEmitter,
         },
         { client: trx }
       )
@@ -74,4 +74,14 @@ export class CatService {
       throw error
     }
   }
+
+  static async index({ page = 1, perPage = 20 }) {
+    const cats = await Cat.query().preload('pcmso').preload('userEmitter').paginate(page, perPage)
+    for (const cat of cats) {
+      await cat.pcmso.load('user')
+    }
+    return cats
+  }
+
+  static async
 }

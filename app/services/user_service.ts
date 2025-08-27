@@ -120,13 +120,15 @@ export class UserService {
     searchBy: string
     value: string
   }) {
+    if (!value) {
+      value = ''
+    }
     const users = await User.query()
       .preload('address')
       .preload('userRoles')
       .preload('userJobs')
       .whereLike(searchBy, `${value}%`)
       .paginate(page, perPage)
-
     return users
   }
 

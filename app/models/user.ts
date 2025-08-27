@@ -16,6 +16,7 @@ import { SoftDeletes } from 'adonis-lucid-soft-deletes'
 import Patient from './psi/patient.js'
 import FollowUp from './psi/follow_up.js'
 import Pcmso from './pcmso/pcmso.js'
+import Cat from './pcmso/cat.js'
 
 const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
   uids: ['email'],
@@ -112,6 +113,9 @@ export default class User extends compose(BaseModel, AuthFinder, SoftDeletes) {
 
   @hasOne(() => Pcmso)
   declare pcmso: HasOne<typeof Pcmso>
+
+  @hasMany(() => Cat)
+  declare cats: HasMany<typeof Cat>
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

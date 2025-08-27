@@ -10,7 +10,7 @@ export default class extends BaseSchema {
       table.integer('pcmso_id').references('id').inTable('pcmso.pcmsos')
       table.string('accident_site').nullable()
       table.timestamp('accident_time').nullable()
-      table.string('accident_type').nullable()
+      table.specificType('accident_type', 'text[]')
       table.string('accident_description').nullable()
       table.string('accident_cause_description').nullable()
       table.string('work_area').nullable()

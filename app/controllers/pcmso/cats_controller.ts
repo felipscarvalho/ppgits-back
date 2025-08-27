@@ -16,11 +16,12 @@ export default class CatsController {
       retired,
       status,
       userId,
+      userEmitter,
     }: {
       pcmsoId: number | undefined
       cidsId: number[]
       accidentTime: DateTime | undefined
-      accidentType: string | undefined
+      accidentType: string[] | undefined
       accidentDescription: string | undefined
       accidentCauseDescription: string | undefined
       accidentSite: string | undefined
@@ -28,6 +29,7 @@ export default class CatsController {
       retired: boolean | undefined
       status: boolean | undefined
       userId: number
+      userEmitter: number
     } = request.only([
       'pcmsoId',
       'cidsId',
@@ -40,6 +42,7 @@ export default class CatsController {
       'retired',
       'status',
       'userId',
+      'userEmitter',
     ])
 
     const cat = await CatService.create({
@@ -54,6 +57,7 @@ export default class CatsController {
       retired,
       status,
       userId,
+      userEmitter,
     })
     return response.sendSuccess(cat, request, 201)
   }

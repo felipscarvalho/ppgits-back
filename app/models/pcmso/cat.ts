@@ -6,6 +6,7 @@ import Pcmso from './pcmso.js'
 import { compose } from '@adonisjs/core/helpers'
 import { SoftDeletes } from 'adonis-lucid-soft-deletes'
 import CatCid from './cat_cid.js'
+import User from '#models/user'
 
 export default class Cat extends compose(BaseModel, SoftDeletes) {
   static table = 'pcmso.cats'
@@ -16,13 +17,16 @@ export default class Cat extends compose(BaseModel, SoftDeletes) {
   declare pcmsoId: number
 
   @column()
+  declare userEmitter: number
+
+  @column()
   declare accidentSite?: string
 
   @column.dateTime()
   declare accidentTime?: DateTime
 
   @column()
-  declare accidentType?: string
+  declare accidentType?: string[]
 
   @column()
   declare accidentDescription?: string
@@ -54,4 +58,7 @@ export default class Cat extends compose(BaseModel, SoftDeletes) {
 
   @hasMany(() => CatCid)
   declare catCids: HasMany<typeof CatCid>
+
+  @belongsTo(() => User)
+  declare user: BelongsTo<typeof User>
 }

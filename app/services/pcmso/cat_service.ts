@@ -19,7 +19,8 @@ export class CatService {
     retired,
     status,
     userId,
-  }: Partial<Cat> & { cidsId: number[]; userId: number }) {
+    userEmitter,
+  }: Partial<Cat> & { cidsId: number[]; userId: number; userEmitter: number }) {
     const trx = await db.transaction()
     try {
       const payload = await createCatValidator.validate({
@@ -34,6 +35,7 @@ export class CatService {
         retired,
         status,
         userId,
+        userEmitter,
       })
 
       if (!payload.pcmsoId) {
@@ -52,6 +54,7 @@ export class CatService {
           accidentType: payload.accidentType,
           accidentDescription: payload.accidentDescription,
           accidentCauseDescription: payload.accidentCauseDescription,
+          userEmitter: payload.userEmitter,
         },
         { client: trx }
       )

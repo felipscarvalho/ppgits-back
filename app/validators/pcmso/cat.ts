@@ -12,7 +12,9 @@ export const createCatValidator = vine.compile(
         formats: ['iso8601'],
       })
       .transform((date) => DateTime.fromJSDate(date)),
-    accidentType: vine.string().in(['RISCO FISICO', 'RISCO BIOLOGICO', 'RISCO QUIMICO']),
+    accidentType: vine.array(
+      vine.string().in(['RISCO FISICO', 'RISCO BIOLOGICO', 'RISCO QUIMICO'])
+    ),
 
     accidentDescription: vine.string().trim().optional(),
 
@@ -27,5 +29,7 @@ export const createCatValidator = vine.compile(
     status: vine.boolean(),
 
     userId: vine.number().exists({ table: 'base.users', column: 'id' }),
+
+    userEmitter: vine.number().exists({ table: 'base.users', column: 'id' }),
   })
 )

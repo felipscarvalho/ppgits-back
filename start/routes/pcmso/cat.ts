@@ -6,6 +6,7 @@ export default function CatRoutes() {
     .group(() => {
       router.post('/cat', [CatsController, 'store'])
       router.get('/cat', [CatsController, 'index'])
+      router.get('/cat/:id', [CatsController, 'getById'])
     })
     .prefix('/pcmso')
 }

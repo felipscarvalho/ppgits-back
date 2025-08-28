@@ -1,4 +1,5 @@
 import Pcmso from '#models/pcmso/pcmso'
+import User from '#models/user'
 import { CatService } from '#services/pcmso/cat_service'
 import { UserService } from '#services/user_service'
 import type { HttpContext } from '@adonisjs/core/http'
@@ -71,6 +72,28 @@ export default class CatsController {
       const cats = await CatService.index({ page, perPage })
 
       return response.sendSuccess(cats, request, 200)
+    } catch (error) {
+      throw error
+    }
+  }
+
+  async getById({ request, response, params }: HttpContext) {
+    try {
+      const id = await params.id
+
+      const user = await User.findOrFail(id)
+
+      await user.load('pcmso')
+
+      await user.pcmso.load('cats')
+
+      const cats = user.pcmso.cats
+
+      for (const cat of cats) {
+        await cat.load('userEmitter')
+      }
+
+      return response.sendSuccess(user, request, 200)
     } catch (error) {
       throw error
     }

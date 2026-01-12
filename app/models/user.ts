@@ -17,6 +17,10 @@ import Patient from './psi/patient.js'
 import FollowUp from './psi/follow_up.js'
 import Pcmso from './pcmso/pcmso.js'
 import Cat from './pcmso/cat.js'
+import Form from './maintenance/form.js'
+import UserFormAnswer from './maintenance/user_form_answer.js'
+import ServiceOrder from './maintenance/service_order.js'
+import Pmocs from './maintenance/pmocs.js'
 
 const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
   uids: ['email'],
@@ -99,6 +103,12 @@ export default class User extends compose(BaseModel, AuthFinder, SoftDeletes) {
   })
   declare employer: BelongsTo<typeof Employer>
 
+  @hasMany(() => Form)
+  declare form: HasMany<typeof Form>
+
+  @hasMany(() => UserFormAnswer)
+  declare userFormAnswer: HasMany<typeof UserFormAnswer>
+
   @hasMany(() => UserRoles)
   declare userRoles: HasMany<typeof UserRoles>
 
@@ -116,6 +126,13 @@ export default class User extends compose(BaseModel, AuthFinder, SoftDeletes) {
 
   @hasMany(() => Cat)
   declare cats: HasMany<typeof Cat>
+
+  //TODO: Verificar isso
+  @hasMany(() => ServiceOrder)
+  declare serviceOrders: HasMany<typeof ServiceOrder>
+
+  @hasMany(() => Pmocs)
+  declare pmocs: HasMany<typeof Pmocs>
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime

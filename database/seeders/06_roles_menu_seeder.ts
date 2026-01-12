@@ -22,6 +22,28 @@ export default class extends BaseSeeder {
       menuId: idAcompanhamento,
     })
 
+    const admRole = await Role.findBy('cbo', 'admin')
+    await RoleMenu.create({
+      roleId: admRole?.id,
+      menuId: 6,
+    })
+    await RoleMenu.create({
+      roleId: admRole?.id,
+      menuId: 7,
+    })
+    await RoleMenu.create({
+      roleId: admRole?.id,
+      menuId: 8,
+    })
+    await RoleMenu.create({
+      roleId: admRole?.id,
+      menuId: 9,
+    })
+    await RoleMenu.create({
+      roleId: admRole?.id,
+      menuId: 10,
+    })
+
     const idAcompanharCat = 5
     const idCriarCat = 3
     const allRoles = await Role.all()

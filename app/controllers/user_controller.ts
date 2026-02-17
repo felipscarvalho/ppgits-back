@@ -59,9 +59,7 @@ export default class UserController {
   async update({ request, response, params }: HttpContext) {
     try {
       const { id } = params
-      const validatedData = await request.validateUsing(UpdateUserValidator, {
-        meta: { id: Number(id) },
-      })
+      const validatedData = await request.validateUsing(UpdateUserValidator)
 
       const payload: UpdateUserDto = { ...validatedData, id: Number(id) }
       const user = await UserService.update(payload)

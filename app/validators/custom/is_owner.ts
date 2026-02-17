@@ -12,13 +12,20 @@ async function owner(value: unknown, options: Options, field: FieldContext) {
     return
   }
 
-  const row = await db
+  const query = db
     .query()
     .from(`base.${options.table}`)
     .select(options.column)
     .where(options.column, value)
-    .whereNot('id', field.data.id)
-    .first()
+
+  // @ts-ignore
+  const id = field.data.id || field.meta?.id
+
+  if (id) {
+    query.whereNot('id', id)
+  }
+
+  const row = await query.first()
 
   if (row) {
     field.report('The {{ field }} field does not belongs to this user', 'ownership', field)

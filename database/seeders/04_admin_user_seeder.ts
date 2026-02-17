@@ -7,9 +7,7 @@ import Role from '#models/role'
 import UserRoles from '#models/user_roles'
 
 export default class AdminUserSeeder {
-  // Defina o tipo de retorno explícito para o método run
   async run() {
-    // Cria um endereço e obtém o ID
     const address = await Address.create({
       city: 'Aracaju',
       state: 'Sergipe',
@@ -28,25 +26,24 @@ export default class AdminUserSeeder {
       cnae: '0',
     })
 
-    // Cria um novo usuário admin
     const user = await User.create({
       fullName: 'Administrador',
       email: 'admin@example.com',
-      password: 'adminpassword', // Senha criptografada
+      password: 'adminpassword',
       phone: '123456789',
       internalCode: 'xxxxxx',
       gender: 'Masculino',
-      dob: DateTime.now(), // Data de nascimento, substitua conforme necessário
+      dob: DateTime.now(),
       status: true,
       cpf: '12345678901',
       rg: '1234567890',
       pisPasep: '123456789',
-      addressId: address.id, // Agora usa o ID do endereço criado
-      salary: null, // Coloque o salário desejado
+      addressId: address.id,
+      salary: null,
       ctps: '1234567890',
       maritalStatus: 'Solteiro',
-      moduleId: 1, // Use o ID de um módulo válido no seu banco de dados
-      employerId: employer.id, // Use o ID de um empregador válido no seu banco de dados
+      moduleId: 1,
+      employerId: employer.id,
       registrationType: 'seila',
       registrationValue: 'xxxx',
       createdAt: DateTime.now(),

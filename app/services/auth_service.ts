@@ -1,22 +1,21 @@
 import User from '#models/user'
-import { LoginValidator } from '#validators/auth'
+import { SignInDto, MeDto } from '#dtos/auth_dto'
 
 export class AuthService {
-  static async me({ id }: { id: number }) {
+  static async me(payload: MeDto) {
     const user = User.query()
       .preload('address')
       .preload('userRoles')
       .preload('userJobs')
-      .where('id', id)
+      .where('id', payload.id)
       .firstOrFail()
 
     return user
   }
 
-  static async signIn(email: string, password: string) {
+  static async signIn(payload: SignInDto) {
     try {
-      const loginPayload = await LoginValidator.validate({ email, password })
-      const user = await User.verifyCredentials(loginPayload.email, loginPayload.password)
+      const user = await User.verifyCredentials(payload.email, payload.password)
 
       if (!user) {
         throw new Error('Invalid credentials')
@@ -24,7 +23,14 @@ export class AuthService {
 
       const accessToken = await User.accessTokens.create(user)
 
-      return { accessToken, user }
+      const result = await User.query()
+        .preload('address')
+        .preload('userRoles')
+        .preload('userJobs')
+        .where('id', user.id)
+        .firstOrFail()
+
+      return { accessToken, user: result }
     } catch (error) {
       throw error
     }

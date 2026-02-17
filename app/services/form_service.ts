@@ -72,7 +72,7 @@ export class FormService {
         }
       }
 
-      const finalForm = await Form.query({ client: trx })
+      const result = await Form.query({ client: trx })
         .where('id', createdForm.id)
         .preload('questions', (qb) => {
           qb.preload('options')
@@ -82,7 +82,7 @@ export class FormService {
       trx.commit()
 
       return {
-        form: finalForm.serialize({ relations: { questions: { relations: { options: {} } } } }),
+        form: result.serialize({ relations: { questions: { relations: { options: {} } } } }),
       }
     } catch (err) {
       trx.rollback()

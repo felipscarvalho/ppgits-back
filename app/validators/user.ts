@@ -34,13 +34,25 @@ export const CreateUserValidator = vine.compile(
       .string()
       .trim()
       .uniqueValue({ table: 'users', column: 'registration_value' }),
+    address: vine
+      .object({
+        city: vine.string().trim(),
+        state: vine.string().trim(),
+        street: vine.string().trim().nullable(),
+        neighborhood: vine.string().trim().nullable(),
+        complement: vine.string().trim().nullable(),
+        postalCode: vine.string().maxLength(8).trim().nullable(),
+        number: vine.number().nullable(),
+      })
+      .optional(),
+    userRoles: vine.array(vine.number()),
+    userJobs: vine.array(vine.number()),
   })
 )
 
 // Validador para atualização de usuário
 export const UpdateUserValidator = vine.compile(
   vine.object({
-    id: vine.number(),
     fullName: vine.string().trim(),
     email: vine
       .string()
@@ -70,5 +82,18 @@ export const UpdateUserValidator = vine.compile(
       .string()
       .trim()
       .isOwner({ table: 'users', column: 'registration_value' }),
+    address: vine
+      .object({
+        city: vine.string().trim(),
+        state: vine.string().trim(),
+        street: vine.string().trim().nullable(),
+        neighborhood: vine.string().trim().nullable(),
+        complement: vine.string().trim().nullable(),
+        postalCode: vine.string().maxLength(8).trim().nullable(),
+        number: vine.number().nullable(),
+      })
+      .optional(),
+    userRoles: vine.array(vine.number()),
+    userJobs: vine.array(vine.number()),
   })
 )

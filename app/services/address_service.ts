@@ -1,15 +1,11 @@
 import Address from '#models/address'
 import { TransactionClientContract } from '@adonisjs/lucid/types/database'
-import { CreateAddressValidator, UpdateAddressValidator } from '#validators/address'
+import { CreateAddressDto, UpdateAddressDto, DeleteAddressDto } from '#dtos/address_dto'
 
 export class AddressService {
-  static async create(
-    { address }: { address: Omit<Address, 'id'> },
-    trx?: TransactionClientContract
-  ) {
+  static async create(payload: CreateAddressDto, trx?: TransactionClientContract) {
     try {
-      const addressPayload = await CreateAddressValidator.validate(address)
-      const createdAddress = await Address.create(addressPayload, { client: trx })
+      const createdAddress = await Address.create(payload, { client: trx })
 
       return createdAddress
     } catch (error) {
@@ -17,12 +13,10 @@ export class AddressService {
     }
   }
 
-  static async update({ address }: { address: Address }, trx: TransactionClientContract) {
+  static async update(payload: UpdateAddressDto, trx: TransactionClientContract) {
     try {
-      const addressPayload = await UpdateAddressValidator.validate(address)
-
-      const updatedAddress = await Address.findOrFail(addressPayload.id, { client: trx })
-      await updatedAddress.useTransaction(trx).merge(addressPayload).save()
+      const updatedAddress = await Address.findOrFail(payload.id, { client: trx })
+      await updatedAddress.useTransaction(trx).merge(payload).save()
 
       return updatedAddress
     } catch (error) {
@@ -30,9 +24,9 @@ export class AddressService {
     }
   }
 
-  static async delete({ id }: { id: number }, trx: TransactionClientContract) {
+  static async delete(payload: DeleteAddressDto, trx: TransactionClientContract) {
     try {
-      const address = await Address.findOrFail(id, { client: trx })
+      const address = await Address.findOrFail(payload.id, { client: trx })
       await address.useTransaction(trx).delete()
 
       return address

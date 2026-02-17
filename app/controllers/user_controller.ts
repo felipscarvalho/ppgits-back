@@ -1,86 +1,39 @@
 import type { HttpContext } from '@adonisjs/core/http'
 
 import { UserService } from '#services/user_service'
-/** literally only lists all users */
+import {
+  IndexUsersDto,
+  GetUserByIdDto,
+  CreateUserDto,
+  UpdateUserDto,
+  DeleteUserDto,
+} from '#dtos/user_dto'
+import { CreateUserValidator, UpdateUserValidator } from '#validators/user'
+
 export default class UserController {
   async index({ response, request }: HttpContext) {
-    const { page, perPage } = request.only(['page', 'perPage'])
+    const { page = 1, perPage = 20 } = request.only(['page', 'perPage'])
 
-    const users = await UserService.index({ page, perPage })
+    const payload: IndexUsersDto = { page, perPage }
+    const users = await UserService.index(payload)
 
-    return response.sendSuccess(users, request)
+    return response.sendSuccess(
+      users.serialize({ relations: { address: {}, userRoles: {}, userJobs: {} } }),
+      request
+    )
   }
 
   async store({ request, response }: HttpContext) {
     try {
-      const {
-        fullName,
-        email,
-        password,
-        phone,
-        dob,
-        internalCode,
-        status,
-        gender,
-        cpf,
-        rg,
-        pisPasep,
-        salary,
-        ctps,
-        maritalStatus,
-        registrationType,
-        registrationValue,
-        employerId,
-        address,
-        userRoles,
-        userJobs,
-      } = request.only([
-        'fullName',
-        'email',
-        'password',
-        'phone',
-        'dob',
-        'internalCode',
-        'status',
-        'gender',
-        'cpf',
-        'rg',
-        'pisPasep',
-        'salary',
-        'ctps',
-        'maritalStatus',
-        'registrationType',
-        'registrationValue',
-        'employerId',
-        'address',
-        'userRoles',
-        'userJobs',
-      ])
+      const payload: CreateUserDto = await request.validateUsing(CreateUserValidator)
 
-      const result = await UserService.create({
-        fullName,
-        email,
-        password,
-        phone,
-        dob,
-        internalCode,
-        status,
-        gender,
-        cpf,
-        rg,
-        pisPasep,
-        salary,
-        ctps,
-        maritalStatus,
-        registrationType,
-        registrationValue,
-        employerId,
-        address,
-        userRoles,
-        userJobs,
-      })
+      const user = await UserService.create(payload)
 
-      return response.sendSuccess(result, request, 201)
+      return response.sendSuccess(
+        user.serialize({ relations: { address: {}, userRoles: {}, userJobs: {} } }),
+        request,
+        201
+      )
     } catch (error) {
       throw error
     }
@@ -90,99 +43,34 @@ export default class UserController {
     try {
       const { id } = params
 
-      const result = await UserService.getById({ id })
+      const payload: GetUserByIdDto = { id }
+      const user = await UserService.getById(payload)
 
-      response.sendSuccess(result, request, 200)
+      response.sendSuccess(
+        user.serialize({ relations: { address: {}, userRoles: {}, userJobs: {} } }),
+        request,
+        200
+      )
     } catch (error) {
       throw error
     }
   }
 
-  async getBy({ request, response }: HttpContext) {
-    const { page, perPage, searchBy, value } = request.only([
-      'page',
-      'perPage',
-      'searchBy',
-      'value',
-    ])
-    const users = await UserService.searchBy({ page, perPage, searchBy, value })
-    return response.sendSuccess(users, request, 200)
-  }
-
-  async update({ request, response }: HttpContext) {
+  async update({ request, response, params }: HttpContext) {
     try {
-      const {
-        id,
-        fullName,
-        email,
-        password,
-        phone,
-        dob,
-        internalCode,
-        status,
-        gender,
-        cpf,
-        rg,
-        pisPasep,
-        salary,
-        ctps,
-        maritalStatus,
-        registrationType,
-        registrationValue,
-        employerId,
-        address,
-        userRoles,
-        userJobs,
-      } = request.only([
-        'id',
-        'fullName',
-        'email',
-        'password',
-        'phone',
-        'dob',
-        'internalCode',
-        'status',
-        'gender',
-        'cpf',
-        'rg',
-        'pisPasep',
-        'salary',
-        'ctps',
-        'maritalStatus',
-        'registrationType',
-        'registrationValue',
-        'employerId',
-        'address',
-        'user',
-        'userRoles',
-        'userJobs',
-      ])
-
-      const result = await UserService.update({
-        id,
-        fullName,
-        email,
-        password,
-        phone,
-        dob,
-        internalCode,
-        status,
-        gender,
-        cpf,
-        rg,
-        pisPasep,
-        salary,
-        ctps,
-        maritalStatus,
-        registrationType,
-        registrationValue,
-        employerId,
-        address,
-        userRoles,
-        userJobs,
+      const { id } = params
+      const validatedData = await request.validateUsing(UpdateUserValidator, {
+        meta: { id: Number(id) },
       })
 
-      response.sendSuccess(result, request, 200)
+      const payload: UpdateUserDto = { ...validatedData, id: Number(id) }
+      const user = await UserService.update(payload)
+
+      response.sendSuccess(
+        user.serialize({ relations: { address: {}, userRoles: {}, userJobs: {} } }),
+        request,
+        200
+      )
     } catch (error) {
       throw error
     }
@@ -192,7 +80,8 @@ export default class UserController {
     try {
       const { id } = params
 
-      await UserService.delete({ id })
+      const payload: DeleteUserDto = { id }
+      await UserService.delete(payload)
 
       response.sendSuccess({ message: 'deleted user successfully' }, request, 200)
     } catch (error) {

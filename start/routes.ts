@@ -10,7 +10,7 @@
 import router from '@adonisjs/core/services/router'
 import { middleware } from '#start/kernel'
 import UserRoutes from '#start/routes/users'
-import AuthRoutes from '#start/routes/auth'
+import { PublicAuthRoutes, ProtectedAuthRoutes } from '#start/routes/auth'
 import MenusRoutes from './routes/menus.js'
 import RoleRoutes from './routes/roles.js'
 import PatientRoutes from './routes/psi/patient.js'
@@ -23,16 +23,20 @@ import AmbientsRoutes from './routes/maintenance/ambients.js'
 import EquipmentsRoutes from './routes/maintenance/equipments.js'
 import PmocsRoutes from './routes/maintenance/pmocs.js'
 
-const AuthController = () => import('#controllers/auth_controller')
-
+// Unprotected routes
 router.get('/image/:name', [FormsController, 'getImage']).prefix('/api/v1')
-router.post('/auth/sign-in', [AuthController, 'signIn']).prefix('/api/v1')
 
 router
   .group(() => {
-    UserRoutes()
-    AuthRoutes()
+    PublicAuthRoutes()
+  })
+  .prefix('/api/v1')
+
+router
+  .group(() => {
+    ProtectedAuthRoutes()
     MenusRoutes()
+    UserRoutes()
     RoleRoutes()
     PatientRoutes()
     CidRoutes()

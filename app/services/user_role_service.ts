@@ -1,12 +1,12 @@
-import { UpdateUserRoleValidator } from '#validators/user_role'
 import { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import UserRoles from '#models/user_roles'
 import User from '#models/user'
 import Role from '#models/role'
+import { IndexUserRolesDto, UpdateUserRolesDto, DeleteUserRolesDto } from '#dtos/user_role_dto'
 
 export class UserRoleService {
-  static async index({ userId }: { userId: number }) {
-    const user = await User.query().preload('userRoles').where('id', userId).firstOrFail()
+  static async index(payload: IndexUserRolesDto) {
+    const user = await User.query().preload('userRoles').where('id', payload.userId).firstOrFail()
     const roles: Role[] = []
 
     for (const userRole of user.userRoles) {
@@ -17,38 +17,36 @@ export class UserRoleService {
     return roles
   }
 
-  static async update(
-    { userId, roles }: { userId: number; roles: number[] },
-    trx: TransactionClientContract
-  ) {
+  static async update(payload: UpdateUserRolesDto, trx: TransactionClientContract) {
     try {
-      const userRolesPayload = await UpdateUserRoleValidator.validate(roles)
-
-      const currentDeletedUserRoles = await UserRoles.onlyTrashed().where('userId', userId)
+      const currentDeletedUserRoles = await UserRoles.onlyTrashed().where('userId', payload.userId)
 
       for (const userRole of currentDeletedUserRoles) {
-        if (userRolesPayload.includes(userRole.roleId)) {
+        if (payload.roles.includes(userRole.roleId)) {
           await userRole.useTransaction(trx).restore()
         }
       }
 
-      for (const userRoleId of userRolesPayload) {
+      for (const userRoleId of payload.roles) {
         await UserRoles.firstOrCreate(
-          { userId, roleId: userRoleId },
-          { userId, roleId: userRoleId },
+          { userId: payload.userId, roleId: userRoleId },
+          { userId: payload.userId, roleId: userRoleId },
           { client: trx }
         )
       }
 
-      const currentUserRoles = await UserRoles.findManyBy('userId', userId)
+      const currentUserRoles = await UserRoles.findManyBy('userId', payload.userId)
 
       for (const userRole of currentUserRoles) {
-        if (!userRolesPayload.includes(userRole.roleId)) {
+        if (!payload.roles.includes(userRole.roleId)) {
           await userRole.useTransaction(trx).delete()
         }
       }
 
-      const updatedUserRoles = await UserRoles.findManyBy('userId', userId, { client: trx })
+      const updatedUserRoles = await UserRoles.query({ client: trx }).where(
+        'userId',
+        payload.userId
+      )
 
       return updatedUserRoles
     } catch (error) {
@@ -56,9 +54,9 @@ export class UserRoleService {
     }
   }
 
-  static async delete({ roles }: { roles: UserRoles[] }, trx: TransactionClientContract) {
+  static async delete(payload: DeleteUserRolesDto, trx: TransactionClientContract) {
     try {
-      for (const role of roles) {
+      for (const role of payload.roles) {
         role.useTransaction(trx).delete()
       }
 

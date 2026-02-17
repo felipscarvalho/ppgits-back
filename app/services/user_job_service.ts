@@ -1,41 +1,35 @@
-import UsersJob from '#models/user_jobs'
-import { TransactionClientContract } from '@adonisjs/lucid/types/database'
-import { UpdateUserJobValidator } from '#validators/user_job'
 import UserJobs from '#models/user_jobs'
+import { TransactionClientContract } from '@adonisjs/lucid/types/database'
+import { UpdateUserJobsDto, DeleteUserJobsDto } from '#dtos/user_job_dto'
 
 export class UserJobService {
-  static async update(
-    { userId, jobs }: { userId: number; jobs: number[] },
-    trx: TransactionClientContract
-  ) {
+  static async update(payload: UpdateUserJobsDto, trx: TransactionClientContract) {
     try {
-      const userJobsPayload = await UpdateUserJobValidator.validate(jobs)
-
-      const currentDeletedUserJobs = await UserJobs.onlyTrashed().where('userId', userId)
+      const currentDeletedUserJobs = await UserJobs.onlyTrashed().where('userId', payload.userId)
 
       for (const userJob of currentDeletedUserJobs) {
-        if (userJobsPayload.includes(userJob.jobId)) {
+        if (payload.jobs.includes(userJob.jobId)) {
           await userJob.useTransaction(trx).restore()
         }
       }
 
-      for (const userJobId of userJobsPayload) {
+      for (const userJobId of payload.jobs) {
         await UserJobs.firstOrCreate(
-          { userId, jobId: userJobId },
-          { userId, jobId: userJobId },
+          { userId: payload.userId, jobId: userJobId },
+          { userId: payload.userId, jobId: userJobId },
           { client: trx }
         )
       }
 
-      const currentUserJobs = await UserJobs.findManyBy('userId', userId)
+      const currentUserJobs = await UserJobs.findManyBy('userId', payload.userId)
 
       for (const userJob of currentUserJobs) {
-        if (!userJobsPayload.includes(userJob.jobId)) {
+        if (!payload.jobs.includes(userJob.jobId)) {
           await userJob.useTransaction(trx).delete()
         }
       }
 
-      const updatedUserJobs = await UserJobs.findManyBy('userId', userId, { client: trx })
+      const updatedUserJobs = await UserJobs.query({ client: trx }).where('userId', payload.userId)
 
       return updatedUserJobs
     } catch (error) {
@@ -43,9 +37,9 @@ export class UserJobService {
     }
   }
 
-  static async delete({ jobs }: { jobs: UsersJob[] }, trx: TransactionClientContract) {
+  static async delete(payload: DeleteUserJobsDto, trx: TransactionClientContract) {
     try {
-      for (const job of jobs) {
+      for (const job of payload.jobs) {
         job.useTransaction(trx).delete()
       }
 

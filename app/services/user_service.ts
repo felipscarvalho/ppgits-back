@@ -1,92 +1,77 @@
 import User from '#models/user'
 import db from '@adonisjs/lucid/services/db'
-import { CreateUserValidator, UpdateUserValidator } from '#validators/user'
 import { AddressService } from '#services/address_service'
 import { UserRoleService } from '#services/user_role_service'
 import { UserJobService } from '#services/user_job_service'
+import {
+  IndexUsersDto,
+  GetUserByIdDto,
+  CreateUserDto,
+  UpdateUserDto,
+  DeleteUserDto,
+} from '#dtos/user_dto'
 
 export class UserService {
-  static async index({ page = 1, perPage = 20 }: { page: number; perPage: number }) {
+  static async index(payload: IndexUsersDto) {
     const users = await User.query()
       .preload('address')
       .preload('userRoles')
       .preload('userJobs')
-      .paginate(page, perPage)
+      .paginate(payload.page, payload.perPage)
 
     return users
   }
 
-  static async create({
-    fullName,
-    email,
-    password,
-    phone,
-    dob,
-    internalCode,
-    status,
-    gender,
-    cpf,
-    rg,
-    pisPasep,
-    salary,
-    ctps,
-    maritalStatus,
-    registrationType,
-    registrationValue,
-    employerId,
-    address,
-    userRoles,
-    userJobs,
-  }: Partial<User> & { userRoles: number[]; userJobs: number[] }) {
+  static async create(payload: CreateUserDto) {
     const trx = await db.transaction()
 
     try {
-      const userPayload = await CreateUserValidator.validate({
-        fullName,
-        email,
-        password,
-        phone,
-        dob,
-        internalCode,
-        status,
-        gender,
-        cpf,
-        rg,
-        pisPasep,
-        salary,
-        ctps,
-        maritalStatus,
-        registrationType,
-        registrationValue,
-        employerId,
-      })
+      const formattedUserRoles = payload.userRoles.map((roleId: number) => ({ roleId }))
+      const formattedUserJobs = payload.userJobs.map((jobId: number) => ({ jobId }))
 
-      const formattedUserRoles = userRoles.map((roleId: number) => ({ roleId }))
-      const formattedUserJobs = userJobs.map((jobId: number) => ({ jobId }))
-
-      const createdUser = await User.create({ ...userPayload, moduleId: 1 }, { client: trx })
+      const createdUser = await User.create(
+        {
+          fullName: payload.fullName,
+          email: payload.email,
+          password: payload.password,
+          phone: payload.phone,
+          dob: payload.dob,
+          internalCode: payload.internalCode,
+          status: payload.status,
+          gender: payload.gender,
+          cpf: payload.cpf,
+          rg: payload.rg,
+          pisPasep: payload.pisPasep,
+          salary: payload.salary,
+          ctps: payload.ctps,
+          maritalStatus: payload.maritalStatus,
+          registrationType: payload.registrationType,
+          registrationValue: payload.registrationValue,
+          employerId: payload.employerId,
+          moduleId: 1,
+        },
+        { client: trx }
+      )
 
       let createdAddress = null
-      if (address) {
-        createdAddress = await AddressService.create({ address }, trx)
+      if (payload.address) {
+        createdAddress = await AddressService.create(payload.address, trx)
         await createdUser.useTransaction(trx).related('address').associate(createdAddress)
       }
 
-      const createdRoles = await createdUser
-        .related('userRoles')
-        .createMany(formattedUserRoles, { client: trx })
-      const createdJobs = await createdUser
-        .related('userJobs')
-        .createMany(formattedUserJobs, { client: trx })
+      await createdUser.related('userRoles').createMany(formattedUserRoles, { client: trx })
+      await createdUser.related('userJobs').createMany(formattedUserJobs, { client: trx })
+
+      const result = await User.query({ client: trx })
+        .where('id', createdUser.id)
+        .preload('address')
+        .preload('userRoles')
+        .preload('userJobs')
+        .firstOrFail()
 
       await trx.commit()
 
-      return {
-        ...createdUser.toJSON(),
-        address: createdAddress ? createdAddress : {},
-        userRoles: createdRoles,
-        userJobs: createdJobs,
-      }
+      return result
     } catch (error) {
       await trx.rollback()
 
@@ -94,13 +79,13 @@ export class UserService {
     }
   }
 
-  static async getById({ id }: { id: number }) {
+  static async getById(payload: GetUserByIdDto) {
     try {
       const user = await User.query()
         .preload('address')
         .preload('userRoles')
         .preload('userJobs')
-        .where('id', id)
+        .where('id', payload.id)
         .firstOrFail()
 
       return user
@@ -109,117 +94,63 @@ export class UserService {
     }
   }
 
-  static async searchBy({
-    page = 1,
-    perPage = 20,
-    searchBy,
-    value,
-  }: {
-    page: number
-    perPage: number
-    searchBy: string
-    value: string
-  }) {
-    if (!value) {
-      value = ''
-    }
-    const users = await User.query()
-      .preload('address')
-      .preload('userRoles')
-      .preload('userJobs')
-      .whereLike(searchBy, `${value}%`)
-      .paginate(page, perPage)
-    return users
-  }
-
-  static async update({
-    id,
-    fullName,
-    email,
-    password,
-    phone,
-    dob,
-    internalCode,
-    status,
-    gender,
-    cpf,
-    rg,
-    pisPasep,
-    salary,
-    ctps,
-    maritalStatus,
-    registrationType,
-    registrationValue,
-    employerId,
-    address,
-    userRoles,
-    userJobs,
-  }: Partial<User> & { userRoles: number[]; userJobs: number[] }) {
+  static async update(payload: UpdateUserDto) {
     const trx = await db.transaction()
 
     try {
-      const userPayload = await UpdateUserValidator.validate({
-        id,
-        fullName,
-        email,
-        password,
-        phone,
-        dob,
-        internalCode,
-        status,
-        gender,
-        cpf,
-        rg,
-        pisPasep,
-        salary,
-        ctps,
-        maritalStatus,
-        registrationType,
-        registrationValue,
-        employerId,
-      })
-      const currentUser = await User.findOrFail(userPayload.id, { client: trx })
-      await currentUser.useTransaction(trx).merge(userPayload).save()
+      const currentUser = await User.findOrFail(payload.id, { client: trx })
 
-      // Address handling
-      let updatedAddress = null
-      if (!currentUser.addressId && address) {
-        const createdAddress = await AddressService.create({ address }, trx)
-        updatedAddress = createdAddress
+      await currentUser
+        .useTransaction(trx)
+        .merge({
+          fullName: payload.fullName,
+          email: payload.email,
+          password: payload.password,
+          phone: payload.phone,
+          dob: payload.dob,
+          internalCode: payload.internalCode,
+          status: payload.status,
+          gender: payload.gender,
+          cpf: payload.cpf,
+          rg: payload.rg,
+          pisPasep: payload.pisPasep,
+          salary: payload.salary,
+          ctps: payload.ctps,
+          maritalStatus: payload.maritalStatus,
+          registrationType: payload.registrationType,
+          registrationValue: payload.registrationValue,
+          employerId: payload.employerId,
+        })
+        .save()
+
+      if (!currentUser.addressId && payload.address) {
+        const createdAddress = await AddressService.create(payload.address, trx)
         await currentUser.useTransaction(trx).related('address').associate(createdAddress)
       }
 
-      if (currentUser.addressId && !address) {
+      if (currentUser.addressId && !payload.address) {
         const deletedAddress = await AddressService.delete({ id: currentUser.addressId }, trx)
         await currentUser.useTransaction(trx).related('address').dissociate(deletedAddress)
       }
 
-      if (currentUser.addressId && address) {
-        const _updatedAddress = await AddressService.update(
-          { address: { ...address, id: currentUser.addressId } },
-          trx
-        )
-        updatedAddress = _updatedAddress
+      if (currentUser.addressId && payload.address) {
+        await AddressService.update({ ...payload.address, id: currentUser.addressId }, trx)
       }
 
-      const updatedUserRoles = await UserRoleService.update(
-        { userId: currentUser.id, roles: userRoles },
-        trx
-      )
+      await UserRoleService.update({ userId: currentUser.id, roles: payload.userRoles }, trx)
 
-      const updatedUserJobs = await UserJobService.update(
-        { userId: currentUser.id, jobs: userJobs },
-        trx
-      )
+      await UserJobService.update({ userId: currentUser.id, jobs: payload.userJobs }, trx)
+
+      const result = await User.query({ client: trx })
+        .where('id', currentUser.id)
+        .preload('address')
+        .preload('userRoles')
+        .preload('userJobs')
+        .firstOrFail()
 
       await trx.commit()
 
-      return {
-        ...currentUser.toJSON(),
-        address: updatedAddress ? updatedAddress : {},
-        userRoles: updatedUserRoles,
-        userJobs: updatedUserJobs,
-      }
+      return result
     } catch (error) {
       await trx.rollback()
 
@@ -227,7 +158,7 @@ export class UserService {
     }
   }
 
-  static async delete({ id }: { id: number }) {
+  static async delete(payload: DeleteUserDto) {
     const trx = await db.transaction()
 
     try {
@@ -235,7 +166,7 @@ export class UserService {
         .preload('address')
         .preload('userRoles')
         .preload('userJobs')
-        .where('id', id)
+        .where('id', payload.id)
         .firstOrFail()
 
       if (user.addressId) {

@@ -4,7 +4,6 @@ import { BaseSeeder } from '@adonisjs/lucid/seeders'
 
 export default class extends BaseSeeder {
   async run() {
-    // Write your database queries inside the run method
     const testRole = await Role.create({ cbo: 'xxxxxx', name: 'test_role' })
     await Job.createMany([
       { activity: 'limpar banheiros', roleId: testRole.id },

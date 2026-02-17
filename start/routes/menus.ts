@@ -5,7 +5,7 @@ const MenuController = () => import('#controllers/menu_controller')
 export default function MenusRoutes() {
   router
     .group(() => {
-      router.get('/users', [MenuController, 'index'])
+      router.get('/me', [MenuController, 'index'])
     })
     .prefix('/menus')
 }

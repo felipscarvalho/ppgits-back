@@ -3,8 +3,6 @@ import { BaseSeeder } from '@adonisjs/lucid/seeders'
 
 export default class extends BaseSeeder {
   async run() {
-    // Write your database queries inside the run method
-    //
     await Role.createMany([
       { cbo: '010105', name: 'Oficial general da aeronáutica' },
       { cbo: '010110', name: 'Oficial general do exército' },
